@@ -1,0 +1,116 @@
+/* COAP Infotech – site público.
+   Os dados dos notebooks vêm do Supabase (configurado em js/config.js).
+   Sem configuração, o site mostra os 3 notebooks de exemplo abaixo. */
+var C=window.COAP||{};
+var WHATSAPP=C.WHATSAPP||"5535998428761";
+var seed=[{"id": "n1", "name": "Notebook Lenovo V14 G3 | Ryzen 5 5625U | 8GB", "brand": "Lenovo", "cpu": "Ryzen 5 5625U", "ram": "8GB", "ssd": "256GB SSD", "screen": "14\"", "gpu": "Integrada", "state": "Ótimo", "price": 2490, "desc": "Bateria com autonomia média de 3h\nWindows 11 Pro ativado\nOffice ativado\nAcompanha carregador", "notes": "", "photos": ["img/notebook1-1.jpg", "img/notebook1-2.jpg", "img/notebook1-3.jpg"], "sold": false, "createdAt": 3}, {"id": "n2", "name": "Notebook Dell Latitude E5470 | i5", "brand": "Dell", "cpu": "Intel i5-6200U 6ª geração", "ram": "8GB", "ssd": "128GB SSD", "screen": "14\"", "gpu": "Integrada", "state": "Ótimo", "price": 1640, "desc": "Bateria com autonomia média de 4h\nWindows 10 Pro ativado\nOffice ativado\nAcompanha carregador", "notes": "", "photos": ["img/notebook2-1.jpg", "img/notebook2-2.jpg", "img/notebook2-3.jpg"], "sold": false, "createdAt": 2}, {"id": "n3", "name": "Notebook Dell Latitude E5470 | i5 6ª Geração", "brand": "Dell", "cpu": "Intel i5-6200U 6ª geração", "ram": "8GB", "ssd": "256GB SSD", "screen": "14\"", "gpu": "Integrada", "state": "Ótimo", "price": 1740, "desc": "Bateria com autonomia média de 4h\nWindows 10 Pro ativado\nOffice ativado\nAcompanha carregador", "notes": "", "photos": ["img/notebook3-1.jpg", "img/notebook3-2.jpg", "img/notebook3-3.jpg"], "sold": false, "createdAt": 1}];
+var LINKS=Object.assign({google:"",shopee:"",kabum:"",fb:"",ml:"",olx:""},C.LINKS||{});
+var KEYS=["google","shopee","kabum","fb","ml","olx"];
+var sb=null,items=null;
+function pu(x){x=String(x);if(/^(https?:|img\/)/.test(x))return x;if(!sb)return x;return sb.storage.from("notebooks").getPublicUrl(x).data.publicUrl}
+var MK=[["shopee","Shopee","S","#ee4d2d",true],["kabum","KaBuM!","K","#f26a21",true],["fb","Facebook Marketplace","f","#1877f2",true],["ml","Mercado Livre","ML","#b89b00",false],["olx","OLX","O","#6e0ad6",false]];
+function okUrl(v){return typeof v==="string"&&/^https?:\/\//i.test(v)}
+function applyLinks(){
+  document.querySelectorAll(".glink").forEach(function(a){if(okUrl(LINKS.google)){a.href=LINKS.google;a.target="_blank";a.rel="noopener"}});
+  var box=document.getElementById("mk");box.textContent="";
+  MK.forEach(function(m){var has=okUrl(LINKS[m[0]]);if(!has&&!m[4])return;
+    var c=el("div","mkc"),lg=el("div","lg",m[2]);lg.style.background=m[3];
+    c.appendChild(lg);c.appendChild(el("h3",null,m[1]));c.appendChild(el("p",null,has?"Compre com a gente também no canal "+m[1]+".":"Em breve disponível por aqui."));
+    var a=el("a","btn"+(has?"":" off"),has?"Ir para a loja":"Em breve");if(has){a.href=LINKS[m[0]];a.target="_blank";a.rel="noopener"}
+    c.appendChild(a);box.appendChild(c)})}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function brl(v){return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function wa(m){return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m)}
+function spec(l,v){var p=el("p");p.appendChild(el("b",null,l+": "));p.appendChild(document.createTextNode(v));return p}
+function photoCard(i,ph){
+  var p=i.photos||[];
+  if(!p.length){ph.textContent="💻";return}
+  var im=document.createElement("img"),cur=0;im.src=pu(p[0]);im.alt=i.name;im.loading="lazy";ph.appendChild(im);
+  ph.title="Clique para ver detalhes";ph.onclick=function(){openDetail(i)};
+  if(p.length>1){var ts=el("div","tstrip");
+    p.slice(0,4).forEach(function(id,n){var t=document.createElement("img");t.src=pu(id);t.alt="";if(n===0)t.className="on";
+      t.onclick=function(e){e.stopPropagation();cur=n;im.src=pu(id);Array.prototype.forEach.call(ts.children,function(x,k){x.className=k===n?"on":""})};ts.appendChild(t)});
+    ph.appendChild(ts);ph.appendChild(el("span","cnt","📷 "+p.length))}}
+function tiles(i){var g=el("div","tiles");
+  [["⚙️","Processador",i.cpu],["🧩","Memória",i.ram],["💾","Armazenamento",i.ssd],["🖥️","Tela",i.screen],["🎮","Placa de vídeo",i.gpu]].forEach(function(r){
+    if(!r[2])return;var d=el("div","tile");d.appendChild(el("i",null,r[0]));var t=el("div");t.appendChild(el("small",null,r[1]));t.appendChild(el("b",null,String(r[2]).trim()));d.appendChild(t);g.appendChild(d)});return g}
+function hl(i){return String(i.desc||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean)}
+function hlist(arr,big){var u=el("ul","hl"+(big?" big":""));arr.forEach(function(t){u.appendChild(el("li",null,t))});return u}
+function render(){
+  var q=document.getElementById("q").value.trim().toLowerCase(),list=document.getElementById("list"),cnt=document.getElementById("count");list.textContent="";
+  if(items===null){list.appendChild(el("p","empty","Carregando…"));cnt.textContent="";return}
+  var sv=document.getElementById("sort").value;
+  var shown=items.filter(function(i){return !i.sold&&(i.name+" "+i.cpu+" "+(i.brand||"")).toLowerCase().indexOf(q)>-1});
+  if(sv==="asc")shown.sort(function(a,b){return a.price-b.price});else if(sv==="desc")shown.sort(function(a,b){return b.price-a.price});
+  cnt.textContent=shown.length+(shown.length===1?" notebook disponível":" notebooks disponíveis");
+  if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum notebook encontrado.":"Nenhum notebook cadastrado ainda."));
+  shown.forEach(function(i){
+    var c=el("article","card"),ph=el("div","ph");photoCard(i,ph);ph.appendChild(el("span","badge",i.state));
+    var b=el("div","cb");if(i.brand)b.appendChild(el("div","brand",i.brand));b.appendChild(el("h3",null,i.name));
+    var ch=el("div","chips");[i.cpu,i.ram,i.ssd].forEach(function(v){if(v)ch.appendChild(el("span",null,String(v).trim()))});b.appendChild(ch);
+    b.style.cursor="pointer";b.title="Clique para ver detalhes";b.onclick=function(){openDetail(i)};
+    var f=el("div","cf");f.appendChild(el("div","price",brl(i.price)));
+    var bt=el("div","btns"),dt=el("button","btn out","Ver detalhes");dt.type="button";dt.onclick=function(){openDetail(i)};
+    var a=el("a","btn","WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";
+    bt.appendChild(dt);bt.appendChild(a);f.appendChild(bt);
+    c.appendChild(ph);c.appendChild(b);c.appendChild(f);list.appendChild(c)});}
+var lbS={on:false,p:[],n:0,name:"",zoom:false};
+function lbShow(){var im=document.getElementById("lbi"),multi=lbS.p.length>1,t=document.getElementById("lbt");im.src=pu(lbS.p[lbS.n]);im.alt=lbS.name;lbS.zoom=false;im.className="";
+  document.getElementById("lbc").textContent=(lbS.n+1)+" / "+lbS.p.length;
+  document.getElementById("lbp").style.display=multi?"flex":"none";document.getElementById("lbq").style.display=multi?"flex":"none";
+  t.textContent="";if(multi)lbS.p.forEach(function(id,k){var h=document.createElement("img");h.src=pu(id);h.alt="";if(k===lbS.n)h.className="on";h.onclick=function(){lbS.n=k;lbShow()};t.appendChild(h)});
+  document.getElementById("lbs").scrollTo(0,0)}
+function openLB(p,n,name){if(!p||!p.length)return;lbS.on=true;lbS.p=p;lbS.n=n||0;lbS.name=name||"";document.getElementById("lb").style.display="flex";lbShow();lock()}
+function closeLB(){lbS.on=false;document.getElementById("lb").style.display="none";lock()}
+function lbGo(d){var l=lbS.p.length;lbS.n=(lbS.n+d+l)%l;lbShow()}
+function lbKey(e){if(e.key==="Escape")closeLB();else if(e.key==="ArrowRight"&&lbS.p.length>1)lbGo(1);else if(e.key==="ArrowLeft"&&lbS.p.length>1)lbGo(-1)}
+(function(){var lb=document.getElementById("lb"),im=document.getElementById("lbi"),sx=null;
+  document.getElementById("lbx").onclick=closeLB;document.getElementById("lbp").onclick=function(){lbGo(-1)};document.getElementById("lbq").onclick=function(){lbGo(1)};
+  im.onclick=function(e){e.stopPropagation();lbS.zoom=!lbS.zoom;im.className=lbS.zoom?"z":""};
+  document.getElementById("lbs").onclick=function(e){if(e.target===this)closeLB()};
+  lb.addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
+  lb.addEventListener("touchend",function(e){if(sx===null||lbS.zoom||lbS.p.length<2){sx=null;return}var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)lbGo(dx<0?1:-1)},{passive:true})})();
+function lock(){var on=document.getElementById("modal").style.display==="flex"||lbS.on;document.documentElement.classList.toggle("lock",on)}
+function closeDetail(){document.getElementById("modal").style.display="none";lock()}
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeDetail()});
+document.addEventListener("keydown",function(e){if(lbS.on){lbKey(e);return}if(e.key==="Escape")closeDetail()});
+function openDetail(i){
+  var m=document.getElementById("modal"),bx=document.getElementById("mbox");bx.textContent="";
+  var x=el("button","mx","×");x.type="button";x.setAttribute("aria-label","Fechar");x.onclick=closeDetail;bx.appendChild(x);
+  var g=el("div","mgrid"),left=el("div","mleft"),p=i.photos||[],main=el("div","mph"),cur=0;
+  if(p.length){var im=document.createElement("img");im.src=pu(p[0]);im.alt=i.name;main.appendChild(im);main.style.cursor="zoom-in";main.title="Clique para ampliar";main.onclick=function(){openLB(p,cur,i.name)};left.appendChild(main);
+    if(p.length>1){var th=el("div","mth");p.forEach(function(id,n){var t=document.createElement("img");t.src=pu(id);t.alt="";t.onclick=function(){cur=n;im.src=pu(id)};th.appendChild(t)});left.appendChild(th)}}
+  else{main.textContent="💻";left.appendChild(main)}
+  var body=el("div","mb");if(i.brand)body.appendChild(el("div","brand",i.brand));body.appendChild(el("h3",null,i.name));body.appendChild(el("span","badge2","Estado: "+i.state));
+  body.appendChild(el("div","price",brl(i.price)));body.appendChild(tiles(i));
+  var h=hl(i);if(h.length){body.appendChild(el("h4",null,"Destaques"));body.appendChild(hlist(h,true))}
+  if(i.notes)body.appendChild(spec("Obs.",i.notes));
+  var a=el("a","btn wbtn","Tenho interesse no WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
+  g.appendChild(left);g.appendChild(body);bx.appendChild(g);m.style.display="flex";bx.scrollTop=0;lock()}
+function norm(x){return {id:x.id,name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,ssd:x.ssd,screen:x.screen,gpu:x.gpu,state:x.state||"Ótimo",price:Number(x.price),notes:x.notes||"",desc:x.description||"",photos:x.photos||[],sold:!!x.sold}}
+async function init(){
+  if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}
+  if(!sb){items=seed.slice();render();return}
+  try{var r=await sb.from("notebooks").select("*").order("created_at",{ascending:false});if(r.error)throw r.error;items=r.data.map(norm)}catch(e){items=seed.slice()}
+  render();
+  try{var l=await sb.from("site_links").select("key,url");if(!l.error&&l.data){l.data.forEach(function(x){if(KEYS.indexOf(x.key)>-1&&typeof x.url==="string")LINKS[x.key]=x.url});applyLinks()}}catch(e){}
+}
+var REVS=[
+["Inovear Adm","3 avaliações","Atendimento Rapido e com clareza."],
+["Gabriel Rocha","2 avaliações","Muito bom, excelentes equipamentos"],
+["Isaías","1 avaliação","Cara extremamente prestativo e honesto!!"],
+["José Ricardo Pegoreti Cazelato","1 avaliação","Ótima empresa, comprei um notebook e trouxeram para mim em Eloi Mendes."],
+["Carolina Alves","1 avaliação","Atendimento excelente, vendedor muito atencioso e notebook em bom estado. Super indico 👏"],
+["Luiz Costa","2 avaliações","Realizei a compra de um PC mais antigo nesta assistência técnica e tive uma experiência muito positiva. A negociação foi simples, transparente e facilitada desde o início. Excelentes condições de uso, demonstrando cuidado e compromisso. Como técnico, tenho conhecimento na área e posso afirmar que o atendimento e o serviço prestado foram de qualidade."],
+["junio luiz de faria","7 avaliações · 2 fotos","Empresa muito séria ,super recomendo ótimos serviços e cumpre tudo o que promete"],
+["Guilherme Vieira","1 avaliação","Ótimo atendimento, pedi um notebook para poder trabalhar e o vendedor entregou para mim no mesmo dia, além de sempre ser prestativo no antes e pós venda."],
+["Gabriel Stay Hard","1 avaliação","Ótimo, até montou Pc pra mim da forma que eu precisava"],
+["Brasil Minas Gerais","1 avaliação","Fui muito bem atendido desde a chegada, equipe atenciosa e prestativa. O ambiente é organizado, limpo e agradável. Os preços são justos. Minha experiência foi excelente."]];
+var AVC=["#0e8fa0","#1a5fb4","#8a5a14","#2f7a50","#7b3fa0","#b3412e"];
+(function(){var rv=document.getElementById("revs");
+  REVS.forEach(function(r,n){var c=el("div","rcard"),t=el("div","rtop"),av=el("div","av",r[0].trim().charAt(0).toUpperCase());av.style.background=AVC[n%AVC.length];
+    var w=el("div");w.appendChild(el("b",null,r[0]));w.appendChild(el("small",null,r[1]));t.appendChild(av);t.appendChild(w);
+    c.appendChild(t);c.appendChild(el("div","stars","★★★★★"));c.appendChild(el("p",null,r[2]));c.appendChild(el("div","rg","Avaliação no Google"));rv.appendChild(c)});
+  document.getElementById("rp").onclick=function(){rv.scrollBy({left:-360,behavior:"smooth"})};
+  document.getElementById("rn").onclick=function(){rv.scrollBy({left:360,behavior:"smooth"})}})();
+applyLinks();render();init();

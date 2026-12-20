@@ -1,0 +1,18 @@
+/* CONFIGURAÇÃO DO SITE – edite apenas este arquivo.
+   Cole aqui o endereço e a chave pública do seu projeto Supabase
+   (Supabase > Project Settings > API). A chave "anon" é pública e pode ficar aqui.
+   NUNCA cole a chave "service_role". */
+window.COAP = {
+  SUPABASE_URL: "https://jqiwztwdwbzitdllhphk.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable__9-nI3G1H9gFp95DopTVfA_3EglK9Ex",
+  WHATSAPP: "5535998428761",
+  // Links padrão (podem ser trocados depois pelo painel administrativo)
+  LINKS: {
+    google: "https://share.google/xUEAI6A4QRfrZ6mqN",
+    shopee: "https://br.shp.ee/sNSRxWXm",
+    kabum: "",
+    fb: "https://www.facebook.com/marketplace/profile/61556148712113/",
+    ml: "",
+    olx: ""
+  }
+};
