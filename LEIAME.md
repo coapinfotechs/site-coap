@@ -32,6 +32,10 @@ O domínio hoje está ligado ao repositório antigo `COAP`. Um domínio só pode
 4. No repositório **novo** (`site-coap`): **Settings > Pages**. Em *Source* escolha **Deploy from a branch**, branch **main**, pasta **/ (root)** e salve. Em *Custom domain* digite `www.coapinfotech.com.br`, salve e, quando aparecer, marque **Enforce HTTPS**.
 5. Aguarde de 2 a 15 minutos e abra www.coapinfotech.com.br. Não precisa mexer no DNS (o Registro.br ou onde o domínio está registrado), pois ele já aponta para o GitHub.
 
+### Importar os 27 notebooks do site antigo
+
+O `schema.sql` já cria os 27 notebooks (com fotos e descrições). Se você **já rodou** uma versão anterior do `schema.sql` (com só 3 notebooks), rode agora o arquivo `supabase/importar-notebooks.sql` no **SQL Editor**: ele troca os 3 de exemplo pelos 27 e não apaga os que você cadastrar pelo painel. As fotos ficam na pasta `img/` do site.
+
 ## Parte 3 – Usar o painel
 
 - Acesse **www.coapinfotech.com.br/admin.html** (há também o link "Área administrativa" no rodapé do site).
