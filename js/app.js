@@ -105,7 +105,7 @@ function render(){
   var sv=document.getElementById("sort").value;
   var shown=items.filter(function(i){return !i.sold&&matchF(i)&&(i.name+" "+i.cpu+" "+(i.brand||"")+" "+(i.code||"")).toLowerCase().indexOf(q)>-1});
   if(sv==="asc")shown.sort(function(a,b){return a.price-b.price});else if(sv==="desc")shown.sort(function(a,b){return b.price-a.price});
-  updFilterUi();cnt.textContent=shown.length+(shown.length===1?" notebook disponível":" notebooks disponíveis");
+  updFilterUi();cnt.textContent=(activeF()||q)?shown.length+(shown.length===1?" notebook encontrado":" notebooks encontrados"):"";
   if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum notebook encontrado.":"Nenhum notebook cadastrado ainda."));
   shown.forEach(function(i){
     var c=el("article","card"),ph=el("div","ph");photoCard(i,ph);ph.appendChild(el("span","badge",i.state));
