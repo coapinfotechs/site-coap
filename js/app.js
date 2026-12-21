@@ -86,6 +86,17 @@ function updFilterUi(){updCounts();var n=activeF(),c=document.getElementById("fc
 function priceEl(i){var d=el("div","price"),p=Number(i.price);d.appendChild(el("span","pv",brl(p)));
   if(p>0){var n=el("span","inst");n.appendChild(document.createTextNode("ou 10x de "));n.appendChild(el("b",null,brl(Math.round(p*10)/100)));n.appendChild(document.createTextNode(" sem juros"));d.appendChild(n)}
   return d}
+function descNode(i){
+  var all=String(i.desc||"").split("\n").map(function(x){return x.trim()});
+  var first=all.filter(Boolean)[0]||"",skipFirst=/^[^\p{L}\p{N}]/u.test(first)&&first.indexOf("|")>-1;
+  var seen=false,ls=all.filter(function(l){if(!l)return true;if(!seen){seen=true;if(skipFirst)return false}
+    if(/^[^\p{L}\p{N}]*c[oó]d(igo|\.)?\s*[:\-#]?\s*[A-Za-z0-9\-]+\s*$/iu.test(l))return false;
+    if(/💰/.test(l))return false;return true});
+  var rich=ls.some(function(l){return l&&/^[^\p{L}\p{N}]/u.test(l)});
+  if(!rich){var plain=ls.filter(Boolean);return plain.length?hlist(plain,true):null}
+  var box=el("div","drich"),cur=null;
+  ls.forEach(function(l){if(!l){cur=null;return}if(!cur){cur=el("p");box.appendChild(cur)}else cur.appendChild(document.createElement("br"));cur.appendChild(document.createTextNode(l))});
+  return box.childNodes.length?box:null}
 function render(){
   var q=document.getElementById("q").value.trim().toLowerCase(),list=document.getElementById("list"),cnt=document.getElementById("count");list.textContent="";
   if(items===null){list.appendChild(el("p","empty","Carregando…"));cnt.textContent="";return}
@@ -137,7 +148,7 @@ function openDetail(i){
   else{main.textContent="💻";left.appendChild(main)}
   var body=el("div","mb");if(i.brand)body.appendChild(el("div","brand",i.brand));if(i.code)body.appendChild(el("div","code","Código: "+i.code));body.appendChild(el("h3",null,i.name));body.appendChild(el("span","badge2","Estado: "+i.state));
   body.appendChild(priceEl(i));
-  var h=hl(i);if(h.length){var db=el("div","descbox");db.appendChild(el("h4",null,"Descrição"));db.appendChild(hlist(h,true));body.appendChild(db)}
+  var dn=descNode(i);if(dn){var db=el("div","descbox");db.appendChild(el("h4",null,"Descrição"));db.appendChild(dn);body.appendChild(db)}
   body.appendChild(tiles(i));
   if(i.notes)body.appendChild(spec("Obs.",i.notes));
   var a=el("a","btn wbtn","Tenho interesse no WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);

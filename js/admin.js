@@ -166,4 +166,41 @@ $("lf").addEventListener("submit", async function (e) {
   if (r.error) say("Não foi possível salvar os links.", true); else say("Links salvos.");
 });
 
+/* ===== Preencher os campos a partir da descrição colada ===== */
+(function(){
+  var BRANDS=["Dell","HP","Lenovo","Acer","Asus","Samsung","Positivo","Apple","MSI","Avell","Vaio","LG","Sony","Toshiba","Compaq","CCE","Multilaser","Itautec","Gateway","Alienware","Razer","Huawei","Xiaomi","Chuwi","Bangho"];
+  function clean(l){return l.replace(/^[^\p{L}\p{N}]+/u,"").trim()}
+  function q(s){return s.replace(/[”“″]/g,'"').replace(/[’‘]/g,"'")}
+  function parse(text){
+    var out={},raw=String(text||"").replace(/\r/g,""),lines=raw.split("\n").map(function(l){return q(l).trim()}).filter(Boolean),m;
+    if(!lines.length)return out;
+    var first=clean(lines[0]);if(first)out.name=first;
+    if(out.name){for(var b=0;b<BRANDS.length;b++){if(new RegExp("\\b"+BRANDS[b]+"\\b","i").test(out.name)){out.brand=BRANDS[b];break}}}
+    m=raw.match(/\bc[oó]d(?:igo|\.)?\s*[:\-#]?\s*([A-Za-z0-9][A-Za-z0-9\-]*)/i);if(m)out.code=m[1];
+    for(var i=0;i<lines.length;i++){var c=clean(lines[i]);
+      if(!out.cpu&&c.length<70&&/(intel|core\s*i\d|ryzen|athlon|celeron|pentium|\bi[3579]-)/i.test(c)&&!/placa|geforce|graphics|uhd|iris|wi-?fi|webcam|windows|office/i.test(c)&&i>0)out.cpu=c.replace(/^processador\s*:?\s*/i,"");
+      if(!out.gpu&&i>0&&/(nvidia|geforce|gtx|rtx|\bmx ?\d{3}|quadro|radeon\s*(rx|pro)|\brx ?\d{3,4}|\barc\b)/i.test(c)&&c.length<70)out.gpu=c.replace(/^placa de v[ií]deo\s*:?\s*/i,"")}
+    m=raw.match(/(\d+)\s*GB\s*(?:de\s*)?(?:mem[óo]ria\s*)?RAM/i)||raw.match(/(?:RAM|mem[óo]ria)\s*:?\s*(\d+)\s*GB/i);
+    if(!m&&out.name)m=out.name.match(/\|\s*(\d+)\s*GB\s*(?:\||$)/);
+    if(m)out.ram=m[1]+"GB";
+    m=raw.match(/(\d+)\s*(GB|TB)\s*(?:de\s*)?(?:SSD|NVMe)/i)||raw.match(/SSD\s*(?:NVMe\s*)?:?\s*(\d+)\s*(GB|TB)/i);
+    if(m)out.ssd=m[1]+m[2].toUpperCase()+" SSD";
+    else{m=raw.match(/(\d+)\s*(GB|TB)\s*(?:de\s*)?(?:HD|HDD)\b/i)||raw.match(/\b(?:HD|HDD)\s*:?\s*(\d+)\s*(GB|TB)/i);if(m)out.ssd=m[1]+m[2].toUpperCase()+" HD"}
+    m=raw.match(/tela\s*(?:de\s*)?:?\s*(\d{2}(?:[.,]\d)?)/i)||raw.match(/(\d{2}(?:[.,]\d)?)\s*(?:"|polegadas|pol\b)/i);
+    if(m)out.screen=m[1].replace(",",".")+'"';
+    var pl=lines.filter(function(l){return /💰/.test(l)})[0]||lines.filter(function(l){return /R\$/.test(l)})[0];
+    if(pl){m=pl.match(/R\$\s*([\d.]+(?:,\d{1,2})?)/);if(m){var v=m[1];v=v.indexOf(",")>-1?v.replace(/\./g,"").replace(",","."):(/^\d{1,3}(\.\d{3})+$/.test(v)?v.replace(/\./g,""):v);var n=parseFloat(v);if(n>0)out.price=n}}
+    return out}
+  var btn=document.getElementById("autofill");if(!btn)return;
+  btn.onclick=function(){
+    var f=document.getElementById("f"),msg=document.getElementById("afmsg"),t=f.elements.desc.value;
+    if(!t.trim()){msg.textContent="Cole primeiro a descrição do notebook no campo acima.";msg.style.color="#9b2c2c";return}
+    var r=parse(t),labels={code:"Código",name:"Modelo",brand:"Marca",cpu:"Processador",ram:"Memória",ssd:"Armazenamento",screen:"Tela",gpu:"Placa de vídeo",price:"Preço"},ok=[],miss=[];
+    if(!r.gpu)r.gpu="Integrada";
+    Object.keys(labels).forEach(function(k){var v=r[k];if(v!=null&&v!==""){f.elements[k].value=v;ok.push(labels[k])}else miss.push(labels[k])});
+    msg.style.color="var(--green)";
+    msg.textContent="Preenchido: "+ok.join(", ")+"."+(miss.length?" Não encontrei: "+miss.join(", ")+" — preencha na mão.":"")+" Confira os campos antes de salvar.";
+  };
+})();
+
 boot();

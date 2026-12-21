@@ -47,6 +47,9 @@ main{padding:32px 24px 60px}
     <div class="adm">
       <div class="panel"><h3 id="ftitle">Cadastrar notebook</h3>
         <form id="f">
+          <label class="wide desc-field">📝 Descrição do notebook — cole aqui o texto do anúncio<textarea name="desc" rows="10" placeholder="Cole aqui a descrição completa do anúncio (título, características, preço...). Depois clique em “Preencher campos”."></textarea></label>
+          <button class="btn gray wide" type="button" id="autofill">✨ Preencher campos a partir da descrição</button>
+          <p class="note2 wide" id="afmsg" style="margin:0">Dica: o texto da descrição aparece em “Ver detalhes” no site. Os campos abaixo são preenchidos automaticamente e você pode corrigir.</p>
           <label class="wide">Modelo<input name="name" required placeholder="Notebook Dell Latitude E5470"></label>
           <label>Código do notebook<input name="code" placeholder="Ex.: NB-0001"></label>
           <label>Marca<input name="brand" placeholder="Dell"></label>
@@ -57,7 +60,6 @@ main{padding:32px 24px 60px}
           <label>Placa de vídeo<input name="gpu" placeholder="Integrada"></label>
           <label>Estado<select name="state"><option>Ótimo</option><option>Bom</option><option>Regular</option><option>Novo</option></select></label>
           <label>Preço (R$)<input name="price" type="number" step="0.01" min="0" required></label>
-          <label class="wide desc-field">📝 Descrição do notebook (uma característica por linha — aparece em “Ver detalhes”)<textarea name="desc" rows="8" placeholder="Bateria com autonomia média de 4h&#10;Windows 11 Pro ativado&#10;Office ativado&#10;Acompanha carregador"></textarea></label>
           <label class="wide">Fotos (até 6)<input name="photos" type="file" accept="image/*" multiple></label>
           <label class="wide">Observações (opcional)<input name="notes" placeholder='Tela 14", bateria nova…'></label>
           <button class="btn wide" type="submit" id="save">Adicionar notebook</button>

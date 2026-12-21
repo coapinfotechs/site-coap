@@ -315,3 +315,8 @@ nav a.navlogo .ico{height:30px}nav a.navlogo .txt{height:22px}
 .price .inst{font-family:"Exo 2",system-ui,sans-serif;font-size:12px;font-weight:600;color:var(--muted);line-height:1.3}
 .price .inst b{color:var(--pc);font-weight:800}
 .mb .price .inst{font-size:14px}
+
+/* v23: descrição colada do anúncio */
+.drich p{margin:0 0 10px;line-height:1.65;font-size:14px;color:var(--fg)}
+.drich p:last-child{margin-bottom:0}
+.descbox{max-height:none}
