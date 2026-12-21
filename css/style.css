@@ -1,3 +1,9 @@
+@font-face{font-family:"Exo 2";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/exo-2-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Exo 2";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/exo-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Exo 2";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/exo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Exo 2";font-weight:800;font-style:normal;font-display:swap;src:url(../fonts/exo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Rajdhani";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/rajdhani-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Rajdhani";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/rajdhani-latin-700-normal.woff2) format("woff2")}
 :root{--bg:#f2f5f3;--fg:#1d2327;--muted:#5d6a70;--card:#fff;--soft:#e7ecea;--line:#d8dfdb;--pc:#14532d;--green:#14532d;--green2:#0b3d2c;--lime:#4ade80;--gray:#2b3035;--gray2:#1b1f23;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151a1d;--fg:#e6ebee;--muted:#9aa7af;--card:#20272b;--soft:#2a3136;--line:#343c42;--pc:#4ade80;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#151a1d;--fg:#e6ebee;--muted:#9aa7af;--card:#20272b;--soft:#2a3136;--line:#343c42;--pc:#4ade80;color-scheme:dark}
@@ -133,3 +139,138 @@ html.lock,html.lock body{overflow:hidden}#mbox,.lbs{overscroll-behavior:contain}
   nav .btn{white-space:nowrap;padding:6px 12px;font-size:12px}
   html{scroll-padding-top:96px}
 }
+
+/* v3: logo no topo à esquerda, hero compacto para os notebooks aparecerem sem rolar */
+.logo img{height:58px;border-radius:10px}
+.hero{padding:22px 24px 26px}
+.hero .wrap{gap:28px}
+.hero h1{font-size:28px;margin:0 0 6px}
+.hero p{margin:0 0 14px;font-size:15px}
+.hero .search input{padding:12px 16px}
+.mini div{padding:8px 6px}
+#notebooks.sec{padding-top:26px}
+#notebooks .sh{margin-bottom:16px}
+@media (max-width:860px){
+  .hero{padding:14px 14px 16px}
+  .hero h1{font-size:21px}
+  .hero p,.hero .side{display:none}
+  #notebooks.sec{padding-top:16px}
+  .logo img{height:44px}
+}
+@media (max-width:700px){.logo img{height:40px}}
+
+/* v4: logo de texto no topo, cards menores (4+ por linha) */
+.logo img{height:40px;border-radius:0}
+#list.grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.card .cb h3{font-size:14px}
+@media (max-width:700px){.logo img{height:32px}}
+@media (max-width:560px){#list.grid{grid-template-columns:1fr 1fr;gap:10px}}
+
+/* v5: cabeçalho em uma linha, sem logo */
+header .wrap{flex-wrap:nowrap;padding:8px 24px}
+nav{margin-left:0;width:100%;justify-content:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap}
+html{scroll-padding-top:70px}
+@media (max-width:700px){header .wrap{padding:6px 10px}nav{justify-content:flex-start}}
+
+/* v6: sempre 4 notebooks por linha (a partir de 480px de largura) */
+#list.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (min-width:1280px){#list.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}}
+@media (max-width:900px){
+  #list.grid{gap:8px}
+  .card .cb{padding:8px}
+  .card .cb h3{font-size:12px;line-height:1.25}
+  .card .chips span,.card .chip{font-size:10px;padding:2px 6px}
+  .card .price,.card .pr{font-size:14px}
+  .card .btns .btn,.card .btns button,.card .btns a{font-size:11px;padding:7px 4px}
+  .card .ph .tag,.card .ph .cnt{font-size:9px}
+}
+@media (max-width:479px){#list.grid{grid-template-columns:1fr 1fr;gap:10px}}
+
+/* v7: cabeçalho alinhado com o conteúdo da página */
+header{padding:0 24px}
+header .wrap{padding:8px 0}
+nav{justify-content:space-between;gap:0}
+@media (max-width:700px){header{padding:0 14px}header .wrap{padding:6px 0}nav{justify-content:flex-start;gap:2px}}
+
+/* v8: menu sempre inteiro em uma linha, encolhe conforme a largura */
+nav{overflow:visible;justify-content:space-between}
+nav a:not(.btn){font-size:clamp(10.5px,1.9vw,14px);padding:8px clamp(3px,1vw,12px)}
+nav .btn{font-size:clamp(10.5px,1.9vw,14px);padding:7px clamp(7px,1.4vw,14px)}
+@media (max-width:700px){nav{justify-content:space-between;gap:0;overflow:visible}nav a:not(.btn){padding:6px clamp(3px,1vw,9px);font-size:clamp(10.5px,2.4vw,13px)}nav .btn{padding:6px 9px;font-size:clamp(10.5px,2.4vw,12px)}}
+@media (max-width:420px){nav a:not(.btn){font-size:10px;padding:6px 3px}nav .btn{font-size:10px;padding:5px 7px}}
+
+@media (max-width:560px){nav a[href="#top"]{display:none}nav a:not(.btn){font-size:11px;padding:6px 4px}nav .btn{font-size:11px;padding:6px 10px}}
+@media (max-width:400px){nav a[href="#lojas"]{display:none}nav a:not(.btn){font-size:11.5px}}
+
+/* v9: rodapé com logo e dados da empresa */
+footer{padding:28px 24px;line-height:1.7}
+.flogo{height:44px;width:auto;display:block;margin:0 auto 10px}
+.finfo{color:#b7c2c8}
+
+/* v10: título em uma linha + envio para todo o Brasil */
+.hero .wrap{display:block}
+.hero h1{white-space:nowrap;font-size:clamp(20px,3vw,32px);margin:0 0 12px}
+.hero .hrow{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:end}
+.hero .hrow p{margin:0 0 12px}
+.hero .mini{grid-template-columns:repeat(4,1fr);gap:8px}
+.hero .mini div{font-size:11.5px}
+@media (max-width:860px){
+  .hero .hrow{grid-template-columns:1fr}
+  .hero h1{white-space:normal;font-size:20px;line-height:1.2}
+  .hero .hrow p{display:block;font-size:13px;margin-bottom:10px}
+  .hero .side{display:none}
+}
+
+/* v11 */
+.hero h1{font-size:clamp(20px,2.7vw,30px)}
+@media (max-width:860px){.hero h1{font-size:20px}}
+@media (max-width:1000px){.hero h1{white-space:normal;line-height:1.2}}
+
+/* v12: título sempre em uma linha (a fonte se ajusta à largura) */
+.hero h1,.hero h1{white-space:nowrap!important;font-size:clamp(9px,calc((100vw - 56px)/36.5),30px)!important;line-height:1.2}
+
+/* v13: fonte tecnológica (Exo 2 + Rajdhani) */
+body,button,input,select,textarea{font-family:"Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.price,.pr,nav a,nav .btn,.btn{font-family:"Rajdhani","Exo 2",system-ui,sans-serif;letter-spacing:.3px}
+h1,h2{font-weight:700}
+nav a:not(.btn),nav .btn{font-size:clamp(12px,2vw,16px)}
+.hero h1{letter-spacing:.2px;font-size:clamp(9px,calc((100vw - 56px)/33),34px)!important}
+.card .cb h3{font-size:15px}
+@media (max-width:900px){.card .cb h3{font-size:13px}}
+@media (max-width:560px){nav a:not(.btn),nav .btn{font-size:11px!important}nav a:not(.btn){padding:6px 3px}}
+
+/* v14: logo no lugar do "Início" */
+nav a.navlogo{display:flex!important;align-items:center;padding:2px 4px!important;border-radius:8px}
+nav a.navlogo img{height:34px;width:auto;display:block}
+nav a.navlogo:hover{background:transparent}
+@media (max-width:700px){nav a.navlogo img{height:26px}}
+@media (max-width:440px){nav a.navlogo img{height:22px}}
+@media (max-width:480px){nav a[href="#lojas"]{display:none}nav a.navlogo img{height:22px}nav a:not(.btn){font-size:12px!important;padding:6px 5px}}
+@media (max-width:480px){header{padding:0 8px}nav a:not(.btn){font-size:11px!important;padding:6px 3px}nav .btn{font-size:11px!important;padding:6px 8px}nav a.navlogo img{height:20px}nav a.navlogo{padding:2px 2px!important}}
+@media (max-width:380px){nav a[href="#contato"]{display:none}}
+
+/* v15: computadorzinho junto da logo */
+nav a.navlogo{gap:8px}
+nav a.navlogo .ico{height:34px;width:auto}
+nav a.navlogo .txt{height:30px}
+@media (max-width:700px){nav a.navlogo .ico{height:26px}nav a.navlogo .txt{height:22px}}
+@media (max-width:480px){nav a.navlogo{gap:4px}nav a.navlogo .ico{height:20px}nav a.navlogo .txt{height:16px}}
+@media (max-width:560px){nav a.navlogo .ico{height:18px}nav a.navlogo .txt{height:14px}nav a.navlogo{gap:3px}nav a:not(.btn){font-size:10.5px!important;padding:6px 2px}nav .btn{font-size:10.5px!important;padding:6px 7px}header{padding:0 6px}}
+@media (max-width:360px){nav a[href="#contato"]{display:none}}
+
+/* v16: rodapé com computadorzinho + logo */
+.flogo{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 10px;height:auto}
+.flogo img{width:auto;display:block}
+.flogo .ico{height:58px}.flogo .txt{height:46px}
+@media (max-width:480px){.flogo .ico{height:46px}.flogo .txt{height:36px}}
+
+/* v17: computador em cima, texto embaixo (igual à logo) */
+nav a.navlogo{flex-direction:column;gap:2px;padding:2px 6px!important}
+nav a.navlogo .ico{height:30px}nav a.navlogo .txt{height:22px}
+.flogo{flex-direction:column;gap:6px}
+.flogo .ico{height:68px}.flogo .txt{height:50px}
+@media (max-width:700px){nav a.navlogo .ico{height:24px}nav a.navlogo .txt{height:17px}}
+@media (max-width:560px){nav a.navlogo{gap:1px;padding:1px 3px!important}nav a.navlogo .ico{height:20px}nav a.navlogo .txt{height:14px}}
+@media (max-width:480px){.flogo .ico{height:54px}.flogo .txt{height:40px}}

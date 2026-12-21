@@ -47,7 +47,10 @@ function render(){
   shown.forEach(function(i){
     var c=el("article","card"),ph=el("div","ph");photoCard(i,ph);ph.appendChild(el("span","badge",i.state));
     var b=el("div","cb");if(i.brand)b.appendChild(el("div","brand",i.brand));b.appendChild(el("h3",null,i.name));
-    var ch=el("div","chips");[i.cpu,i.ram,i.ssd].forEach(function(v){if(v)ch.appendChild(el("span",null,String(v).trim()))});b.appendChild(ch);
+    var ch=el("div","chips");
+    var scr=String(i.screen||"").trim().replace(/['”″]+$/,"").replace(/,/g,".");if(scr&&/^[\d.]+$/.test(scr))scr+='"';
+    var gp=String(i.gpu||"").trim(),ded=gp&&!/integrad/i.test(gp)&&/nvidia|geforce|gtx|rtx|\bmx ?\d|quadro|radeon (rx|pro)|\brx ?\d|\barc\b|dedicad/i.test(gp);
+    [i.cpu,i.ram,i.ssd,scr&&("🖥️ "+scr),ded&&("🎮 "+gp)].forEach(function(v){if(v)ch.appendChild(el("span",null,String(v).trim()))});b.appendChild(ch);
     b.style.cursor="pointer";b.title="Clique para ver detalhes";b.onclick=function(){openDetail(i)};
     var f=el("div","cf");f.appendChild(el("div","price",brl(i.price)));
     var bt=el("div","btns"),dt=el("button","btn out","Ver detalhes");dt.type="button";dt.onclick=function(){openDetail(i)};
