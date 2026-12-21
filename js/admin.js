@@ -65,7 +65,7 @@ function renderList() {
   var ar = $("arows"); ar.textContent = "";
   if (!items.length) ar.appendChild(el("p", "note2", "Nenhum notebook cadastrado ainda."));
   items.forEach(function (i) {
-    var r = el("div", "row" + (i.sold ? " sold" : "")), s = el("span", null, i.name + " · " + brl(i.price));
+    var r = el("div", "row" + (i.sold ? " sold" : "")), s = el("span", null, (i.code ? "[" + i.code + "] " : "") + i.name + " · " + brl(i.price));
     if (i.sold) s.appendChild(el("em", "tag", "vendido"));
     var e = el("button", "btn gray", "Editar"); e.type = "button"; e.onclick = function () { startEdit(i); };
     var t = el("button", "btn gray", i.sold ? "Reativar" : "Marcar vendido"); t.type = "button";
@@ -98,7 +98,7 @@ function thumbs() {
 function startEdit(i) {
   editing = i; keep = (i.photos || []).slice(); original = keep.slice();
   var f = $("f");
-  [["name", "name"], ["cpu", "cpu"], ["ram", "ram"], ["ssd", "ssd"], ["state", "state"], ["price", "price"], ["notes", "notes"], ["desc", "description"], ["brand", "brand"], ["screen", "screen"], ["gpu", "gpu"]]
+  [["code", "code"], ["name", "name"], ["cpu", "cpu"], ["ram", "ram"], ["ssd", "ssd"], ["state", "state"], ["price", "price"], ["notes", "notes"], ["desc", "description"], ["brand", "brand"], ["screen", "screen"], ["gpu", "gpu"]]
     .forEach(function (k) { f.elements[k[0]].value = i[k[1]] == null ? "" : i[k[1]]; });
   f.elements.photos.value = "";
   $("save").textContent = "Salvar alterações"; $("cancelEdit").style.display = "block"; $("ftitle").textContent = "Editando notebook";
@@ -141,7 +141,7 @@ $("f").addEventListener("submit", async function (e) {
       paths.push(path); uploaded.push(path);
     }
     var data = {
-      name: fd.get("name"), brand: fd.get("brand") || "", cpu: fd.get("cpu"), ram: fd.get("ram"), ssd: fd.get("ssd"),
+      code: (fd.get("code") || "").trim(), name: fd.get("name"), brand: fd.get("brand") || "", cpu: fd.get("cpu"), ram: fd.get("ram"), ssd: fd.get("ssd"),
       screen: fd.get("screen") || "", gpu: fd.get("gpu") || "", state: fd.get("state"), price: parseFloat(fd.get("price")),
       notes: fd.get("notes") || "", description: fd.get("desc") || "", photos: paths
     };

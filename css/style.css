@@ -280,3 +280,7 @@ nav a.navlogo .ico{height:30px}nav a.navlogo .txt{height:22px}
 .descbox h4{margin:0 0 4px!important;font-size:15px}
 .descbox .hl{margin:0;font-size:14px;color:var(--fg)}
 .desc-field textarea{min-height:150px}
+
+/* v19: código do notebook */
+.code{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 7px;margin:0 0 4px}
+.mb .code{font-size:12px;margin:2px 0 6px}

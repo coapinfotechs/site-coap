@@ -40,13 +40,13 @@ function render(){
   var q=document.getElementById("q").value.trim().toLowerCase(),list=document.getElementById("list"),cnt=document.getElementById("count");list.textContent="";
   if(items===null){list.appendChild(el("p","empty","Carregando…"));cnt.textContent="";return}
   var sv=document.getElementById("sort").value;
-  var shown=items.filter(function(i){return !i.sold&&(i.name+" "+i.cpu+" "+(i.brand||"")).toLowerCase().indexOf(q)>-1});
+  var shown=items.filter(function(i){return !i.sold&&(i.name+" "+i.cpu+" "+(i.brand||"")+" "+(i.code||"")).toLowerCase().indexOf(q)>-1});
   if(sv==="asc")shown.sort(function(a,b){return a.price-b.price});else if(sv==="desc")shown.sort(function(a,b){return b.price-a.price});
   cnt.textContent=shown.length+(shown.length===1?" notebook disponível":" notebooks disponíveis");
   if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum notebook encontrado.":"Nenhum notebook cadastrado ainda."));
   shown.forEach(function(i){
     var c=el("article","card"),ph=el("div","ph");photoCard(i,ph);ph.appendChild(el("span","badge",i.state));
-    var b=el("div","cb");if(i.brand)b.appendChild(el("div","brand",i.brand));b.appendChild(el("h3",null,i.name));
+    var b=el("div","cb");if(i.brand)b.appendChild(el("div","brand",i.brand));if(i.code)b.appendChild(el("div","code","Cód. "+i.code));b.appendChild(el("h3",null,i.name));
     var ch=el("div","chips");
     var scr=String(i.screen||"").trim().replace(/['”″]+$/,"").replace(/,/g,".");if(scr&&/^[\d.]+$/.test(scr))scr+='"';
     var gp=String(i.gpu||"").trim(),ded=gp&&!/integrad/i.test(gp)&&/nvidia|geforce|gtx|rtx|\bmx ?\d|quadro|radeon (rx|pro)|\brx ?\d|\barc\b|dedicad/i.test(gp);
@@ -54,7 +54,7 @@ function render(){
     b.style.cursor="pointer";b.title="Clique para ver detalhes";b.onclick=function(){openDetail(i)};
     var f=el("div","cf");f.appendChild(el("div","price",brl(i.price)));
     var bt=el("div","btns"),dt=el("button","btn out","Ver detalhes");dt.type="button";dt.onclick=function(){openDetail(i)};
-    var a=el("a","btn","WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";
+    var a=el("a","btn","WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";
     bt.appendChild(dt);bt.appendChild(a);f.appendChild(bt);
     c.appendChild(ph);c.appendChild(b);c.appendChild(f);list.appendChild(c)});}
 var lbS={on:false,p:[],n:0,name:"",zoom:false};
@@ -84,14 +84,14 @@ function openDetail(i){
   if(p.length){var im=document.createElement("img");im.src=pu(p[0]);im.alt=i.name;main.appendChild(im);main.style.cursor="zoom-in";main.title="Clique para ampliar";main.onclick=function(){openLB(p,cur,i.name)};left.appendChild(main);
     if(p.length>1){var th=el("div","mth");p.forEach(function(id,n){var t=document.createElement("img");t.src=pu(id);t.alt="";t.onclick=function(){cur=n;im.src=pu(id)};th.appendChild(t)});left.appendChild(th)}}
   else{main.textContent="💻";left.appendChild(main)}
-  var body=el("div","mb");if(i.brand)body.appendChild(el("div","brand",i.brand));body.appendChild(el("h3",null,i.name));body.appendChild(el("span","badge2","Estado: "+i.state));
+  var body=el("div","mb");if(i.brand)body.appendChild(el("div","brand",i.brand));if(i.code)body.appendChild(el("div","code","Código: "+i.code));body.appendChild(el("h3",null,i.name));body.appendChild(el("span","badge2","Estado: "+i.state));
   body.appendChild(el("div","price",brl(i.price)));
   var h=hl(i);if(h.length){var db=el("div","descbox");db.appendChild(el("h4",null,"Descrição"));db.appendChild(hlist(h,true));body.appendChild(db)}
   body.appendChild(tiles(i));
   if(i.notes)body.appendChild(spec("Obs.",i.notes));
-  var a=el("a","btn wbtn","Tenho interesse no WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
+  var a=el("a","btn wbtn","Tenho interesse no WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
   g.appendChild(left);g.appendChild(body);bx.appendChild(g);m.style.display="flex";bx.scrollTop=0;lock()}
-function norm(x){return {id:x.id,name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,ssd:x.ssd,screen:x.screen,gpu:x.gpu,state:x.state||"Ótimo",price:Number(x.price),notes:x.notes||"",desc:x.description||"",photos:x.photos||[],sold:!!x.sold}}
+function norm(x){return {id:x.id,code:x.code||"",name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,ssd:x.ssd,screen:x.screen,gpu:x.gpu,state:x.state||"Ótimo",price:Number(x.price),notes:x.notes||"",desc:x.description||"",photos:x.photos||[],sold:!!x.sold}}
 async function init(){
   if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}
   if(!sb){items=seed.slice();render();return}

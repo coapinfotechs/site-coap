@@ -25,6 +25,7 @@ grant execute on function public.is_admin() to anon, authenticated;
 create table if not exists public.notebooks (
   id          uuid primary key default gen_random_uuid(),
   created_at  timestamptz not null default now(),
+  code        text default '',
   name        text not null,
   brand       text default '',
   cpu         text not null,
@@ -39,6 +40,7 @@ create table if not exists public.notebooks (
   photos      text[] not null default '{}',
   sold        boolean not null default false
 );
+alter table public.notebooks add column if not exists code text default '';   -- código do notebook
 alter table public.notebooks enable row level security;
 
 drop policy if exists "todos veem notebooks" on public.notebooks;
