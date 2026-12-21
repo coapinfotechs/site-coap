@@ -36,13 +36,64 @@ function tiles(i){var g=el("div","tiles");
     if(!r[2])return;var d=el("div","tile");d.appendChild(el("i",null,r[0]));var t=el("div");t.appendChild(el("small",null,r[1]));t.appendChild(el("b",null,String(r[2]).trim()));d.appendChild(t);g.appendChild(d)});return g}
 function hl(i){return String(i.desc||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean)}
 function hlist(arr,big){var u=el("ul","hl"+(big?" big":""));arr.forEach(function(t){u.appendChild(el("li",null,t))});return u}
+
+/* ===== Filtros combinados (marca, processador, memória, armazenamento, tela, placa de vídeo, preço) ===== */
+var F={},FSIG="";
+function fnum(x){var m=String(x||"").match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):NaN}
+function fBrand(i){return String(i.brand||"").trim()}
+function fCpu(i){var c=String(i.cpu||""),m;
+  if(/ryzen/i.test(c)){m=c.match(/ryzen\s*(\d)/i);return "AMD Ryzen"+(m?" "+m[1]:"")}
+  m=c.match(/(?:^|[^a-z0-9])i([3579])(?![0-9a-z])|core\s*i([3579])/i);if(m)return "Intel Core i"+(m[1]||m[2]);
+  if(/celeron/i.test(c))return "Intel Celeron";if(/pentium/i.test(c))return "Intel Pentium";if(/athlon/i.test(c))return "AMD Athlon";
+  return c?"Outro":""}
+function fRam(i){var n=fnum(i.ram);return isNaN(n)?"":n+" GB"}
+function fSsd(i){var s=String(i.ssd||""),n=fnum(s);if(isNaN(n))return"";var gb=/tb/i.test(s)?n*1000:(n<=8&&!/gb/i.test(s)?n*1000:n);
+  if(gb<=130)return"Até 128 GB";if(gb<=260)return"256 GB";if(gb<=520)return"512 GB";return"1 TB ou mais"}
+function fScr(i){var n=fnum(i.screen);return isNaN(n)?"":(Math.round(n*10)/10)+'"'}
+function fGpu(i){var g=String(i.gpu||"").trim();return g&&!/integrad/i.test(g)&&/nvidia|geforce|gtx|rtx|\bmx ?\d|quadro|radeon (rx|pro)|\brx ?\d|\barc\b|dedicad/i.test(g)?"Dedicada":"Integrada"}
+var PRICES=["Até R$ 1.500","R$ 1.500 a R$ 2.000","R$ 2.000 a R$ 2.500","R$ 2.500 a R$ 3.500","Acima de R$ 3.500"];
+function fPrice(i){var p=Number(i.price);return p<1500?PRICES[0]:p<2000?PRICES[1]:p<2500?PRICES[2]:p<3500?PRICES[3]:PRICES[4]}
+var SSDORD=["Até 128 GB","256 GB","512 GB","1 TB ou mais"];
+var FD=[["brand","Marca",fBrand,null],["cpu","Processador",fCpu,null],["ram","Memória",fRam,"num"],["ssd","Armazenamento",fSsd,SSDORD],["screen","Tela",fScr,"num"],["gpu","Placa de vídeo",fGpu,["Dedicada","Integrada"]],["price","Preço",fPrice,PRICES]];
+function matchF(i,skip){for(var k=0;k<FD.length;k++){var d=FD[k];if(d[0]===skip)continue;if(F[d[0]]&&d[2](i)!==F[d[0]])return false}return true}
+function activeF(){return FD.filter(function(d){return F[d[0]]}).length}
+function syncFilters(){
+  var box=document.getElementById("filters");if(!box||!items)return;
+  var avail=items.filter(function(i){return !i.sold}),sig=avail.map(function(i){return i.id+"|"+i.price+"|"+i.brand+"|"+i.cpu+"|"+i.ram+"|"+i.ssd+"|"+i.screen+"|"+i.gpu}).join(";");
+  if(sig===FSIG)return;FSIG=sig;box.textContent="";
+  FD.forEach(function(d){
+    var cnt={};avail.forEach(function(i){var v=d[2](i);if(v)cnt[v]=(cnt[v]||0)+1});
+    var vals=Object.keys(cnt);if(vals.length<2){if(F[d[0]])F[d[0]]="";return}
+    if(Array.isArray(d[3]))vals.sort(function(a,b){return d[3].indexOf(a)-d[3].indexOf(b)});
+    else if(d[3]==="num")vals.sort(function(a,b){return parseFloat(a)-parseFloat(b)});
+    else vals.sort(function(a,b){return a.localeCompare(b,"pt-BR")});
+    if(F[d[0]]&&!cnt[F[d[0]]])F[d[0]]="";
+    var l=el("label",null),t=el("span",null,d[1]),s=document.createElement("select");s.setAttribute("aria-label",d[1]);
+    var o=document.createElement("option");o.value="";o.textContent="Todos";s.appendChild(o);
+    vals.forEach(function(v){var op=document.createElement("option");op.value=v;op.textContent=v+" ("+cnt[v]+")";s.appendChild(op)});
+    d.sel=s;s.value=F[d[0]]||"";s.onchange=function(){F[d[0]]=s.value;render()};
+    l.appendChild(t);l.appendChild(s);box.appendChild(l)});
+  var c=el("button","btn gray fclear","Limpar filtros");c.type="button";c.id="fclear";c.onclick=function(){F={};FSIG="";syncFilters();render()};box.appendChild(c);
+  var fb=document.getElementById("fbox");if(fb&&!fb.dataset.init){fb.dataset.init="1";if(window.innerWidth>860)fb.open=true}
+}
+function updCounts(){
+  var avail=items?items.filter(function(i){return !i.sold}):[];
+  FD.forEach(function(d){if(!d.sel)return;
+    for(var k=0;k<d.sel.options.length;k++){var op=d.sel.options[k];if(!op.value)continue;
+      var c=avail.filter(function(i){return matchF(i,d[0])&&d[2](i)===op.value}).length;
+      op.textContent=op.value+" ("+c+")";op.disabled=!c&&d.sel.value!==op.value}})}
+function updFilterUi(){updCounts();var n=activeF(),c=document.getElementById("fcount"),b=document.getElementById("fclear");if(c)c.textContent=n?" · "+n+" ativo"+(n>1?"s":""):"";if(b)b.style.display=n?"":"none"}
+function priceEl(i){var d=el("div","price"),p=Number(i.price);d.appendChild(el("span","pv",brl(p)));
+  if(p>0){var n=el("span","inst");n.appendChild(document.createTextNode("ou 10x de "));n.appendChild(el("b",null,brl(Math.round(p*10)/100)));n.appendChild(document.createTextNode(" sem juros"));d.appendChild(n)}
+  return d}
 function render(){
   var q=document.getElementById("q").value.trim().toLowerCase(),list=document.getElementById("list"),cnt=document.getElementById("count");list.textContent="";
   if(items===null){list.appendChild(el("p","empty","Carregando…"));cnt.textContent="";return}
+  syncFilters();
   var sv=document.getElementById("sort").value;
-  var shown=items.filter(function(i){return !i.sold&&(i.name+" "+i.cpu+" "+(i.brand||"")+" "+(i.code||"")).toLowerCase().indexOf(q)>-1});
+  var shown=items.filter(function(i){return !i.sold&&matchF(i)&&(i.name+" "+i.cpu+" "+(i.brand||"")+" "+(i.code||"")).toLowerCase().indexOf(q)>-1});
   if(sv==="asc")shown.sort(function(a,b){return a.price-b.price});else if(sv==="desc")shown.sort(function(a,b){return b.price-a.price});
-  cnt.textContent=shown.length+(shown.length===1?" notebook disponível":" notebooks disponíveis");
+  updFilterUi();cnt.textContent=shown.length+(shown.length===1?" notebook disponível":" notebooks disponíveis");
   if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum notebook encontrado.":"Nenhum notebook cadastrado ainda."));
   shown.forEach(function(i){
     var c=el("article","card"),ph=el("div","ph");photoCard(i,ph);ph.appendChild(el("span","badge",i.state));
@@ -52,7 +103,7 @@ function render(){
     var gp=String(i.gpu||"").trim(),ded=gp&&!/integrad/i.test(gp)&&/nvidia|geforce|gtx|rtx|\bmx ?\d|quadro|radeon (rx|pro)|\brx ?\d|\barc\b|dedicad/i.test(gp);
     [i.cpu,i.ram,i.ssd,scr&&("🖥️ "+scr),ded&&("🎮 "+gp)].forEach(function(v){if(v)ch.appendChild(el("span",null,String(v).trim()))});b.appendChild(ch);
     b.style.cursor="pointer";b.title="Clique para ver detalhes";b.onclick=function(){openDetail(i)};
-    var f=el("div","cf");f.appendChild(el("div","price",brl(i.price)));
+    var f=el("div","cf");f.appendChild(priceEl(i));
     var bt=el("div","btns"),dt=el("button","btn out","Ver detalhes");dt.type="button";dt.onclick=function(){openDetail(i)};
     var a=el("a","btn","WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";
     bt.appendChild(dt);bt.appendChild(a);f.appendChild(bt);
@@ -85,7 +136,7 @@ function openDetail(i){
     if(p.length>1){var th=el("div","mth");p.forEach(function(id,n){var t=document.createElement("img");t.src=pu(id);t.alt="";t.onclick=function(){cur=n;im.src=pu(id)};th.appendChild(t)});left.appendChild(th)}}
   else{main.textContent="💻";left.appendChild(main)}
   var body=el("div","mb");if(i.brand)body.appendChild(el("div","brand",i.brand));if(i.code)body.appendChild(el("div","code","Código: "+i.code));body.appendChild(el("h3",null,i.name));body.appendChild(el("span","badge2","Estado: "+i.state));
-  body.appendChild(el("div","price",brl(i.price)));
+  body.appendChild(priceEl(i));
   var h=hl(i);if(h.length){var db=el("div","descbox");db.appendChild(el("h4",null,"Descrição"));db.appendChild(hlist(h,true));body.appendChild(db)}
   body.appendChild(tiles(i));
   if(i.notes)body.appendChild(spec("Obs.",i.notes));
