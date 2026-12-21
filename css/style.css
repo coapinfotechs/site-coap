@@ -320,3 +320,53 @@ nav a.navlogo .ico{height:30px}nav a.navlogo .txt{height:22px}
 .drich p{margin:0 0 10px;line-height:1.65;font-size:14px;color:var(--fg)}
 .drich p:last-child{margin-bottom:0}
 .descbox{max-height:none}
+
+/* v24: filtros em uma linha e topo mais compacto */
+@media (min-width:861px){
+  .fbox{background:none;border:0;border-radius:0;margin:0 0 12px}
+  .fbox>summary{display:none}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;padding:0;align-items:flex-end}
+  .filters label{flex:1 1 100px;min-width:0;font-size:11px}
+  .filters select{margin-top:2px;padding:6px 4px;font-size:12px;border-radius:8px}
+  .filters .fclear{flex:none;padding:7px 12px;font-size:12px;white-space:nowrap}
+  .hero{padding:12px 24px 14px}
+  .hero h1{margin:0 0 6px}
+  .hero .hrow p{margin:0 0 8px;font-size:14px}
+  .hero .hrow{gap:20px}
+  .hero .mini div{padding:6px 4px;font-size:11px}
+  .hero .mini i{font-size:19px;margin-bottom:0}
+  .hero .search input{padding:10px 14px}
+  #notebooks.sec{padding-top:14px;padding-bottom:36px}
+  #notebooks .sh{margin-bottom:8px}
+  #notebooks .sh h2{font-size:22px}
+  #notebooks .sub{margin:2px 0 0}
+}
+
+/* v25: filtros sempre abertos e em uma única linha, em qualquer largura */
+.fbox{background:none;border:0;border-radius:0;margin:0 0 10px}
+.fbox>summary{display:none}
+.filters{display:flex!important;flex-wrap:nowrap!important;gap:6px;padding:0!important;align-items:flex-end;grid-template-columns:none!important}
+.filters label{flex:1 1 0;min-width:0;font-size:10.5px}
+.filters select{margin-top:2px;padding:6px 2px;font-size:11.5px;border-radius:8px;text-overflow:ellipsis}
+.filters .fclear{flex:none;grid-column:auto!important;padding:7px 10px;font-size:11.5px;white-space:nowrap}
+@media (max-width:640px){.filters select{font-size:11px;padding:6px 0}.filters label{font-size:10px}}
+@media (max-width:470px){
+  .filters{overflow-x:auto;scrollbar-width:thin;padding-bottom:4px!important}
+  .filters label{flex:0 0 84px}
+}
+.filters label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filters label select{text-overflow:ellipsis}
+
+/* v26 logos oficiais */
+.mkc .lg.img{background:none;width:auto;height:52px;justify-content:flex-start;border-radius:0}
+.mkc .lg.img img{height:52px;width:auto;max-width:150px;object-fit:contain;display:block}
+.clist i.li{background:none}.clist i.li img{width:30px;height:30px;display:block}
+
+/* v27: notebooks visíveis logo na entrada */
+@media (min-width:861px){
+  .card .ph{aspect-ratio:auto;height:170px}
+  #notebooks .sh{margin-bottom:4px}
+  #notebooks .sub{margin:0;font-size:13px}
+  .fbox{margin:0 0 10px}
+  .hero{padding-bottom:10px}
+}
