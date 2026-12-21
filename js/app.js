@@ -85,8 +85,9 @@ function openDetail(i){
     if(p.length>1){var th=el("div","mth");p.forEach(function(id,n){var t=document.createElement("img");t.src=pu(id);t.alt="";t.onclick=function(){cur=n;im.src=pu(id)};th.appendChild(t)});left.appendChild(th)}}
   else{main.textContent="💻";left.appendChild(main)}
   var body=el("div","mb");if(i.brand)body.appendChild(el("div","brand",i.brand));body.appendChild(el("h3",null,i.name));body.appendChild(el("span","badge2","Estado: "+i.state));
-  body.appendChild(el("div","price",brl(i.price)));body.appendChild(tiles(i));
-  var h=hl(i);if(h.length){body.appendChild(el("h4",null,"Destaques"));body.appendChild(hlist(h,true))}
+  body.appendChild(el("div","price",brl(i.price)));
+  var h=hl(i);if(h.length){var db=el("div","descbox");db.appendChild(el("h4",null,"Descrição"));db.appendChild(hlist(h,true));body.appendChild(db)}
+  body.appendChild(tiles(i));
   if(i.notes)body.appendChild(spec("Obs.",i.notes));
   var a=el("a","btn wbtn","Tenho interesse no WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
   g.appendChild(left);g.appendChild(body);bx.appendChild(g);m.style.display="flex";bx.scrollTop=0;lock()}
@@ -94,7 +95,7 @@ function norm(x){return {id:x.id,name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,s
 async function init(){
   if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}
   if(!sb){items=seed.slice();render();return}
-  try{var r=await sb.from("notebooks").select("*").order("created_at",{ascending:false});if(r.error)throw r.error;items=r.data.map(norm)}catch(e){items=seed.slice()}
+  try{var r=await sb.from("notebooks").select("*").order("created_at",{ascending:false});if(r.error)throw r.error;items=r.data.map(norm)}catch(e){console.warn("COAP: não consegui ler os notebooks do Supabase:",e&&(e.message||e.code||e));items=seed.slice()}
   render();
   try{var l=await sb.from("site_links").select("key,url");if(!l.error&&l.data){l.data.forEach(function(x){if(KEYS.indexOf(x.key)>-1&&typeof x.url==="string")LINKS[x.key]=x.url});applyLinks()}}catch(e){}
 }

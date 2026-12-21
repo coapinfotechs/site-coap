@@ -56,9 +56,9 @@ main{padding:32px 24px 60px}
           <label>Placa de vídeo<input name="gpu" placeholder="Integrada"></label>
           <label>Estado<select name="state"><option>Ótimo</option><option>Bom</option><option>Regular</option><option>Novo</option></select></label>
           <label>Preço (R$)<input name="price" type="number" step="0.01" min="0" required></label>
+          <label class="wide desc-field">📝 Descrição do notebook (uma característica por linha — aparece em “Ver detalhes”)<textarea name="desc" rows="8" placeholder="Bateria com autonomia média de 4h&#10;Windows 11 Pro ativado&#10;Office ativado&#10;Acompanha carregador"></textarea></label>
           <label class="wide">Fotos (até 6)<input name="photos" type="file" accept="image/*" multiple></label>
           <label class="wide">Observações (opcional)<input name="notes" placeholder='Tela 14", bateria nova…'></label>
-          <label class="wide">Destaques e descrição (uma característica por linha)<textarea name="desc" rows="6" placeholder="Bateria com autonomia média de 4h&#10;Windows 11 Pro ativado&#10;Office ativado&#10;Acompanha carregador"></textarea></label>
           <button class="btn wide" type="submit" id="save">Adicionar notebook</button>
           <button class="btn out wide" type="button" id="cancelEdit" style="display:none">Cancelar edição</button>
         </form>

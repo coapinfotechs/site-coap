@@ -274,3 +274,9 @@ nav a.navlogo .ico{height:30px}nav a.navlogo .txt{height:22px}
 @media (max-width:700px){nav a.navlogo .ico{height:24px}nav a.navlogo .txt{height:17px}}
 @media (max-width:560px){nav a.navlogo{gap:1px;padding:1px 3px!important}nav a.navlogo .ico{height:20px}nav a.navlogo .txt{height:14px}}
 @media (max-width:480px){.flogo .ico{height:54px}.flogo .txt{height:40px}}
+
+/* v18: descrição em destaque */
+.descbox{background:var(--soft);border-left:4px solid var(--green);border-radius:10px;padding:10px 14px;margin:12px 0}
+.descbox h4{margin:0 0 4px!important;font-size:15px}
+.descbox .hl{margin:0;font-size:14px;color:var(--fg)}
+.desc-field textarea{min-height:150px}

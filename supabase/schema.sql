@@ -174,3 +174,8 @@ select * from (values
    array['img/notebook27-1.jpg','img/notebook27-2.jpg','img/notebook27-3.jpg'], now() - interval '27 minutes')
 ) as v(name, brand, cpu, ram, ssd, screen, gpu, state, price, description, photos, created_at)
 where not exists (select 1 from public.notebooks);
+
+-- 99) Permissões de acesso pela API (necessário em projetos novos do Supabase)
+grant usage on schema public to anon, authenticated;
+grant select on public.notebooks, public.site_links to anon, authenticated;
+grant insert, update, delete on public.notebooks, public.site_links to authenticated;
