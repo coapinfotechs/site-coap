@@ -386,3 +386,15 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 .btn.walogo img{width:20px;height:20px;display:block;flex:none}
 .wbtn.walogo{display:flex}.wbtn.walogo img{width:24px;height:24px}
 .cta-card .btn.walogo img{width:24px;height:24px}
+
+/* v31 título + quantidade + ordenar na mesma linha */
+#notebooks .sh{align-items:center;flex-wrap:nowrap;gap:12px;margin-bottom:6px}
+#notebooks .sh>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}
+#notebooks .sh h2{margin:0;font-size:22px}
+#notebooks .sh .sub{margin:0;font-size:14px;white-space:nowrap}
+#notebooks .tools{flex:none;display:flex;align-items:center;gap:8px}
+@media (min-width:861px){#notebooks.sec{padding-top:8px}.hero{padding-bottom:8px}}
+@media (max-width:560px){#notebooks .sh{flex-wrap:wrap}}
+
+/* v32 informações do topo sem aparência de botão */
+.hero .mini div,.mini div{background:none!important;border:0!important;border-radius:0;box-shadow:none;cursor:default}
