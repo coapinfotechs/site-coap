@@ -380,3 +380,9 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 .fab.waic{width:62px;height:62px;padding:0!important;border-radius:50%;background:#fff!important;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.32)}
 .fab.waic img{width:42px;height:42px;display:block}
 @media (max-width:560px){nav a.btn.waic{width:34px;height:34px}nav a.btn.waic img{width:22px;height:22px}.fab.waic{width:54px;height:54px}.fab.waic img{width:36px;height:36px}}
+
+/* v30 logo nos botões de WhatsApp */
+.btn.walogo{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.walogo img{width:20px;height:20px;display:block;flex:none}
+.wbtn.walogo{display:flex}.wbtn.walogo img{width:24px;height:24px}
+.cta-card .btn.walogo img{width:24px;height:24px}

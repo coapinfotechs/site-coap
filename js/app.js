@@ -18,6 +18,7 @@ function applyLinks(){
     c.appendChild(lg);c.appendChild(el("h3",null,m[1]));c.appendChild(el("p",null,has?"Compre com a gente também no canal "+m[1]+".":"Em breve disponível por aqui."));
     var a=el("a","btn"+(has?"":" off"),has?"Ir para a loja":"Em breve");if(has){a.href=LINKS[m[0]];a.target="_blank";a.rel="noopener"}
     c.appendChild(a);box.appendChild(c)})}
+function wlogo(a,t){var im=document.createElement("img");im.src="img/logos/whatsapp-branco.png";im.alt="";im.setAttribute("aria-hidden","true");a.appendChild(im);a.appendChild(document.createTextNode(t))}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
 function brl(v){return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function wa(m){return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m)}
@@ -116,7 +117,7 @@ function render(){
     b.style.cursor="pointer";b.title="Clique para ver detalhes";b.onclick=function(){openDetail(i)};
     var f=el("div","cf");f.appendChild(priceEl(i));
     var bt=el("div","btns"),dt=el("button","btn out","Ver detalhes");dt.type="button";dt.onclick=function(){openDetail(i)};
-    var a=el("a","btn","WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";
+    var a=el("a","btn walogo");wlogo(a,"Chamar no WhatsApp!");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";
     bt.appendChild(dt);bt.appendChild(a);f.appendChild(bt);
     c.appendChild(ph);c.appendChild(b);c.appendChild(f);list.appendChild(c)});}
 var lbS={on:false,p:[],n:0,name:"",zoom:false};
@@ -151,7 +152,7 @@ function openDetail(i){
   body.appendChild(tiles(i));
   var dn=descNode(i);if(dn){var db=el("div","descbox");db.appendChild(el("h4",null,"Descrição"));db.appendChild(dn);body.appendChild(db)}
   if(i.notes)body.appendChild(spec("Obs.",i.notes));
-  var a=el("a","btn wbtn","Tenho interesse no WhatsApp");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
+  var a=el("a","btn wbtn walogo");wlogo(a,"Tenho interesse. Chamar no WhatsApp!");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
   g.appendChild(left);g.appendChild(body);bx.appendChild(g);m.style.display="flex";bx.scrollTop=0;lock()}
 function norm(x){return {id:x.id,code:x.code||"",name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,ssd:x.ssd,screen:x.screen,gpu:x.gpu,state:x.state||"Ótimo",price:Number(x.price),notes:x.notes||"",desc:x.description||"",photos:x.photos||[],sold:!!x.sold}}
 async function init(){
