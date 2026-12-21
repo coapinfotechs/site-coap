@@ -370,3 +370,6 @@ nav a.navlogo .ico{height:30px}nav a.navlogo .txt{height:22px}
   .fbox{margin:0 0 10px}
   .hero{padding-bottom:10px}
 }
+
+/* v28 logo Google */
+.gbadge{padding:7px;box-sizing:border-box}.gbadge img{width:100%;height:100%;display:block}
