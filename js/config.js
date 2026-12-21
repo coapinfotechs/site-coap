@@ -10,7 +10,7 @@ window.COAP = {
   LINKS: {
     google: "https://share.google/xUEAI6A4QRfrZ6mqN",
     shopee: "https://br.shp.ee/sNSRxWXm",
-    kabum: "",
+    kabum: "https://www.kabum.com.br/busca/COAP-Inform%C3%A1tica-e-Automa%C3%A7%C3%A3o",
     fb: "https://www.facebook.com/marketplace/profile/61556148712113/",
     ml: "",
     olx: ""
