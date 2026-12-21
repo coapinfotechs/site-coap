@@ -180,6 +180,7 @@ var AVC=["#0e8fa0","#1a5fb4","#8a5a14","#2f7a50","#7b3fa0","#b3412e"];
     c.appendChild(t);c.appendChild(el("div","stars","★★★★★"));c.appendChild(el("p",null,r[2]));c.appendChild(el("div","rg","Avaliação no Google"));rv.appendChild(c)});
   document.getElementById("rp").onclick=function(){rv.scrollBy({left:-360,behavior:"smooth"})};
   document.getElementById("rn").onclick=function(){rv.scrollBy({left:360,behavior:"smooth"})}})();
+document.getElementById("q").addEventListener("input",render);document.getElementById("sort").addEventListener("change",render);
 applyLinks();render();init();
 /* botões de WhatsApp: data-wa="mensagem" vira link do wa.me */
 document.querySelectorAll("[data-wa]").forEach(function(a){a.href=wa(a.getAttribute("data-wa"));a.target="_blank";a.rel="noopener"});

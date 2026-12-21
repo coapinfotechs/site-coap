@@ -398,3 +398,9 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 
 /* v32 informações do topo sem aparência de botão */
 .hero .mini div,.mini div{background:none!important;border:0!important;border-radius:0;box-shadow:none;cursor:default}
+
+/* v33 alinhamento do título/quantidade e foto menor */
+#notebooks .sh>div:first-child{align-items:center}
+#notebooks .sh h2{line-height:1.1}
+#notebooks .sh .sub{line-height:1.1;padding-top:2px}
+@media (min-width:861px){.card .ph{height:125px}}
