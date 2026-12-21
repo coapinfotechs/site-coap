@@ -404,3 +404,7 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 #notebooks .sh h2{line-height:1.1}
 #notebooks .sh .sub{line-height:1.1;padding-top:2px}
 @media (min-width:861px){.card .ph{height:125px}}
+
+/* v34 foto inteira (sem recorte) nos cards */
+.card .ph>img{object-fit:contain!important;background:var(--soft)}
+@media (min-width:861px){.card .ph{height:150px}}
