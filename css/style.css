@@ -408,3 +408,9 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 /* v34 foto inteira (sem recorte) nos cards */
 .card .ph>img{object-fit:contain!important;background:var(--soft)}
 @media (min-width:861px){.card .ph{height:150px}}
+
+/* v35 botão de pesquisa */
+.search button.sbtn{border:0;background:var(--green,#175f3a);color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;font-weight:700;transition:background .15s,transform .05s}
+.search button.sbtn:hover{background:var(--green2,#0f4a2d)}.search button.sbtn:active{transform:scale(.96)}
+.search button.sbtn:focus-visible{outline:3px solid #9fe0b8;outline-offset:-3px}
+.search button.sbtn svg{display:block}

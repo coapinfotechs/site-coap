@@ -180,6 +180,8 @@ var AVC=["#0e8fa0","#1a5fb4","#8a5a14","#2f7a50","#7b3fa0","#b3412e"];
     c.appendChild(t);c.appendChild(el("div","stars","★★★★★"));c.appendChild(el("p",null,r[2]));c.appendChild(el("div","rg","Avaliação no Google"));rv.appendChild(c)});
   document.getElementById("rp").onclick=function(){rv.scrollBy({left:-360,behavior:"smooth"})};
   document.getElementById("rn").onclick=function(){rv.scrollBy({left:360,behavior:"smooth"})}})();
+document.getElementById("sbtn").addEventListener("click",function(){render();var l=document.getElementById("list");if(l)l.scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();document.getElementById("sbtn").click()}});
 document.getElementById("q").addEventListener("input",render);document.getElementById("sort").addEventListener("change",render);
 applyLinks();render();init();
 /* botões de WhatsApp: data-wa="mensagem" vira link do wa.me */
