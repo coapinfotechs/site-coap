@@ -28,14 +28,22 @@ function photoCard(i,ph){
   ph.title="Clique para ver detalhes";
   if(!p.length){ph.textContent="💻";ph.onclick=function(){openDetail(i)};return}
   var tr=el("div","ptrack"),drag=false;
-  p.forEach(function(id,n){var im=document.createElement("img");im.src=pu(id);im.alt=i.name+(p.length>1?" – foto "+(n+1):"");im.loading=n?"lazy":"eager";im.draggable=false;tr.appendChild(im)});
+  var loop=p.length>1;
+  var mk=function(id,n,clone){var im=document.createElement("img");im.src=pu(id);im.alt=clone?"":i.name+(loop?" – foto "+(n+1):"");if(clone)im.setAttribute("aria-hidden","true");im.loading=(n&&!clone)||clone?"lazy":"eager";im.draggable=false;return im};
+  if(loop)tr.appendChild(mk(p[p.length-1],p.length-1,true));
+  p.forEach(function(id,n){tr.appendChild(mk(id,n,false))});
+  if(loop)tr.appendChild(mk(p[0],0,true));
   ph.appendChild(tr);
   ph.onclick=function(){if(drag){drag=false;return}openDetail(i)};
   if(p.length>1){
     var cnt=el("span","cnt","1/"+p.length),dots=el("div","pdots");
     p.forEach(function(_,n){dots.appendChild(el("i",n?null:"on"))});
-    var upd=function(){var n=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));cnt.textContent=(n+1)+"/"+p.length;Array.prototype.forEach.call(dots.children,function(d,k){d.className=k===n?"on":""})};
-    tr.addEventListener("scroll",upd,{passive:true});
+    var N=p.length,cur=1,ready=false,jt=0;
+    var upd=function(){var w=Math.max(1,tr.clientWidth),t=Math.round(tr.scrollLeft/w);if(ready)cur=t;var n=((t-1)%N+N)%N;cnt.textContent=(n+1)+"/"+p.length;Array.prototype.forEach.call(dots.children,function(d,k){d.className=k===n?"on":""})};
+    var fix=function(){var w=tr.clientWidth;if(!w||!ready)return;var t=Math.round(tr.scrollLeft/w);if(t<=0)tr.scrollLeft=N*w;else if(t>=N+1)tr.scrollLeft=w};
+    tr.addEventListener("scroll",function(){upd();clearTimeout(jt);jt=setTimeout(fix,120)},{passive:true});
+    var place=function(){var w=tr.clientWidth;if(!w)return;tr.scrollLeft=cur*w;ready=true};
+    if(window.ResizeObserver)new ResizeObserver(place).observe(tr);else setTimeout(place,0);
     var go=function(d){return function(e){e.stopPropagation();tr.scrollBy({left:d*tr.clientWidth,behavior:"smooth"})}};
     var L=el("button","parr l","‹"),R=el("button","parr r","›");L.type=R.type="button";L.setAttribute("aria-label","Foto anterior");R.setAttribute("aria-label","Próxima foto");L.onclick=go(-1);R.onclick=go(1);
     ph.appendChild(L);ph.appendChild(R);ph.appendChild(dots);ph.appendChild(cnt);
