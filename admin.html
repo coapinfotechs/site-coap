@@ -7,7 +7,8 @@
 <title>Painel administrativo – COAP Infotech</title>
 <link rel="icon" href="img/logo-full.jpg">
 <link rel="stylesheet" href="css/style.css">
-<style>
+<style>#qs,#qf{font:inherit;font-size:14px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
+
 body{min-height:100vh}
 .top{background:var(--gray2);border-bottom:3px solid var(--green);color:#fff}
 .top .wrap{display:flex;align-items:center;gap:16px;padding:12px 24px;flex-wrap:wrap}
@@ -68,7 +69,13 @@ main{padding:32px 24px 60px}
         <div class="thumbs" id="thumbs"></div>
         <p class="hint">As fotos são reduzidas automaticamente antes de subir. Clique no × de uma foto para removê-la.</p>
       </div>
-      <div class="panel"><h3>Notebooks cadastrados</h3><div id="arows"></div></div>
+      <div class="panel"><h3>Notebooks cadastrados</h3>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:6px">
+          <input id="qs" type="search" placeholder="Pesquisar por nome, código, processador, marca, preço..." autocomplete="off" aria-label="Pesquisar notebooks">
+          <select id="qf" aria-label="Filtrar por situação"><option value="">Todos</option><option value="d">Disponíveis</option><option value="v">Vendidos</option></select>
+        </div>
+        <p class="note2" id="qc" style="margin:0 0 8px"></p>
+        <div id="arows"></div></div>
       <div class="panel" style="grid-column:1/-1"><h3>Links da loja</h3>
         <p class="note2" style="margin-top:0">Cole o endereço completo (começando com https://). Campos em branco não aparecem no site (Mercado Livre e OLX são opcionais).</p>
         <form id="lf">

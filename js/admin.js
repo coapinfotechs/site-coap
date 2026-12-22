@@ -61,10 +61,24 @@ async function loadAll() {
   KEYS.forEach(function (k) { $("lf").elements[k].value = vals[k] || ""; });
 }
 
+function norm(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+$("qs").addEventListener("input", function () { renderList(); });
+$("qf").addEventListener("change", function () { renderList(); });
+
 function renderList() {
   var ar = $("arows"); ar.textContent = "";
+  var terms = norm($("qs").value).split(/\s+/).filter(Boolean), sf = $("qf").value;
+  var list = items.filter(function (i) {
+    if (sf === "d" && i.sold) return false;
+    if (sf === "v" && !i.sold) return false;
+    if (!terms.length) return true;
+    var hay = norm([i.code, i.name, i.brand, i.cpu, i.ram, i.ssd, i.screen, i.gpu, i.state, i.notes, i.price, String(i.price).replace(".", ","), i.sold ? "vendido" : ""].join(" "));
+    return terms.every(function (t) { return hay.indexOf(t) > -1; });
+  });
+  $("qc").textContent = items.length ? (list.length === items.length ? items.length + " notebooks" : list.length + " de " + items.length + " notebooks") : "";
   if (!items.length) ar.appendChild(el("p", "note2", "Nenhum notebook cadastrado ainda."));
-  items.forEach(function (i) {
+  else if (!list.length) ar.appendChild(el("p", "note2", "Nenhum notebook encontrado para essa pesquisa."));
+  list.forEach(function (i) {
     var r = el("div", "row" + (i.sold ? " sold" : "")), s = el("span", null, (i.code ? "[" + i.code + "] " : "") + i.name + " · " + brl(i.price));
     if (i.sold) s.appendChild(el("em", "tag", "vendido"));
     var e = el("button", "btn gray", "Editar"); e.type = "button"; e.onclick = function () { startEdit(i); };
