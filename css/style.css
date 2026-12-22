@@ -414,3 +414,49 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 .search button.sbtn:hover{background:var(--green2,#0f4a2d)}.search button.sbtn:active{transform:scale(.96)}
 .search button.sbtn:focus-visible{outline:3px solid #9fe0b8;outline-offset:-3px}
 .search button.sbtn svg{display:block}
+
+/* v38 sempre no tema claro, mesmo com o celular em modo escuro */
+:root:root:root{--bg:#f2f5f3;--fg:#1d2327;--muted:#5d6a70;--card:#fff;--soft:#e7ecea;--line:#d8dfdb;--pc:#14532d;color-scheme:light}
+
+/* v39 fotos do card: deslizar para o lado */
+.card .ph .ptrack{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}
+.card .ph .ptrack::-webkit-scrollbar{display:none}
+.card .ph .ptrack.grab{scroll-snap-type:none;cursor:grabbing}
+.card .ph .ptrack img{position:static;flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always;user-select:none;-webkit-user-drag:none}
+.card .ph .badge,.card .ph .cnt{z-index:2}
+.pdots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none}
+.pdots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.28);transition:all .15s}.pdots i.on{background:var(--green,#14532d);width:16px;border-radius:4px}
+.parr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#14532d;font:700 20px/1 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0 0 3px}
+.parr.l{left:6px}.parr.r{right:6px}
+@media (hover:hover){.card:hover .parr{display:flex}}
+
+/* v40 paginação */
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:26px 0 6px}
+.pager:empty{display:none}
+.pager .pg{min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:700 15px "Rajdhani","Exo 2",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.pager .pg:hover:not(:disabled):not(.on){border-color:var(--green,#14532d);background:var(--soft)}
+.pager .pg.on{background:var(--green,#14532d);border-color:var(--green,#14532d);color:#fff;cursor:default}
+.pager .pg:disabled{opacity:.4;cursor:not-allowed}
+.pager .pg.nav{padding:0 16px}
+.pager .dots{color:var(--muted);padding:0 2px}
+.pager .pginfo{flex:0 0 100%;text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
+@media (max-width:560px){.pager .pg{min-width:36px;height:38px;padding:0 9px}.pager .pg.nav{padding:0 12px}}
+/* v40 avaliações em grade */
+.rrow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;overflow:visible!important;scroll-snap-type:none!important;padding:6px 0 4px;align-items:stretch!important}
+.rrow .rcard{flex:none;min-width:0;height:100%;box-sizing:border-box}
+.rrow .rcard.extra{display:none}.rrow.all .rcard.extra{display:flex}
+.rcard p.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rlm{align-self:flex-start;background:none;border:0;padding:0;color:#1a73e8;font:600 13px "Exo 2",sans-serif;cursor:pointer}
+.rlm:hover{text-decoration:underline}
+.rmore{display:flex;justify-content:center;margin-top:20px}
+.rmore .btn{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
+.rmore .btn:hover{background:rgba(255,255,255,.18)}
+.rnav{display:none!important}
+@media (max-width:980px){.rrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .rrow{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;gap:14px;padding:6px 2px 14px;margin:0 -2px}
+  .rrow .rcard,.rrow .rcard.extra{display:flex;flex:0 0 82%;scroll-snap-align:start;height:auto}
+  .rmore{display:none}
+}
+
+@media (max-width:640px){.rrow{align-items:flex-start!important}.rrow .rcard,.rrow .rcard.extra{height:auto}}

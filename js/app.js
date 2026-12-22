@@ -25,13 +25,24 @@ function wa(m){return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m)}
 function spec(l,v){var p=el("p");p.appendChild(el("b",null,l+": "));p.appendChild(document.createTextNode(v));return p}
 function photoCard(i,ph){
   var p=i.photos||[];
-  if(!p.length){ph.textContent="💻";return}
-  var im=document.createElement("img"),cur=0;im.src=pu(p[0]);im.alt=i.name;im.loading="lazy";ph.appendChild(im);
-  ph.title="Clique para ver detalhes";ph.onclick=function(){openDetail(i)};
-  if(p.length>1){var ts=el("div","tstrip");
-    p.slice(0,4).forEach(function(id,n){var t=document.createElement("img");t.src=pu(id);t.alt="";if(n===0)t.className="on";
-      t.onclick=function(e){e.stopPropagation();cur=n;im.src=pu(id);Array.prototype.forEach.call(ts.children,function(x,k){x.className=k===n?"on":""})};ts.appendChild(t)});
-    ph.appendChild(ts);ph.appendChild(el("span","cnt","📷 "+p.length))}}
+  ph.title="Clique para ver detalhes";
+  if(!p.length){ph.textContent="💻";ph.onclick=function(){openDetail(i)};return}
+  var tr=el("div","ptrack"),drag=false;
+  p.forEach(function(id,n){var im=document.createElement("img");im.src=pu(id);im.alt=i.name+(p.length>1?" – foto "+(n+1):"");im.loading=n?"lazy":"eager";im.draggable=false;tr.appendChild(im)});
+  ph.appendChild(tr);
+  ph.onclick=function(){if(drag){drag=false;return}openDetail(i)};
+  if(p.length>1){
+    var cnt=el("span","cnt","1/"+p.length),dots=el("div","pdots");
+    p.forEach(function(_,n){dots.appendChild(el("i",n?null:"on"))});
+    var upd=function(){var n=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));cnt.textContent=(n+1)+"/"+p.length;Array.prototype.forEach.call(dots.children,function(d,k){d.className=k===n?"on":""})};
+    tr.addEventListener("scroll",upd,{passive:true});
+    var go=function(d){return function(e){e.stopPropagation();tr.scrollBy({left:d*tr.clientWidth,behavior:"smooth"})}};
+    var L=el("button","parr l","‹"),R=el("button","parr r","›");L.type=R.type="button";L.setAttribute("aria-label","Foto anterior");R.setAttribute("aria-label","Próxima foto");L.onclick=go(-1);R.onclick=go(1);
+    ph.appendChild(L);ph.appendChild(R);ph.appendChild(dots);ph.appendChild(cnt);
+    var sx=0,sl=0,down=false;
+    tr.addEventListener("mousedown",function(e){down=true;drag=false;sx=e.clientX;sl=tr.scrollLeft;tr.classList.add("grab")});
+    window.addEventListener("mousemove",function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>5)drag=true;if(drag)tr.scrollLeft=sl-dx});
+    window.addEventListener("mouseup",function(){if(!down)return;down=false;tr.classList.remove("grab");if(drag){var n=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));tr.scrollTo({left:n*tr.clientWidth,behavior:"smooth"});setTimeout(function(){drag=false},50)}})}}
 function tiles(i){var g=el("div","tiles");
   [["⚙️","Processador",i.cpu],["🧩","Memória",i.ram],["💾","Armazenamento",i.ssd],["🖥️","Tela",i.screen],["🎮","Placa de vídeo",i.gpu]].forEach(function(r){
     if(!r[2])return;var d=el("div","tile");d.appendChild(el("i",null,r[0]));var t=el("div");t.appendChild(el("small",null,r[1]));t.appendChild(el("b",null,String(r[2]).trim()));d.appendChild(t);g.appendChild(d)});return g}
@@ -98,6 +109,36 @@ function descNode(i){
   var box=el("div","drich"),cur=null;
   ls.forEach(function(l){if(!l){cur=null;return}if(!cur){cur=el("p");box.appendChild(cur)}else cur.appendChild(document.createElement("br"));cur.appendChild(document.createTextNode(l))});
   return box.childNodes.length?box:null}
+
+/* ---- paginação ---- */
+var PS=12,page=1,lastSig="";
+function renderPager(total,pages){
+  var pg=document.getElementById("pager");if(!pg)return;pg.textContent="";
+  if(pages<=1)return;
+  var go=function(n){return function(){page=n;render();var t=document.getElementById("notebooks");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}};
+  var mk=function(t,n,cls,dis,lab){var b=el("button","pg"+(cls?" "+cls:""),t);b.type="button";if(lab)b.setAttribute("aria-label",lab);if(dis)b.disabled=true;else b.onclick=go(n);return b};
+  pg.appendChild(mk("‹ Anterior",page-1,"nav",page<=1,"Página anterior"));
+  var nums=[],add=function(n){if(nums.indexOf(n)<0&&n>=1&&n<=pages)nums.push(n)};
+  add(1);add(2);for(var k=page-1;k<=page+1;k++)add(k);add(pages-1);add(pages);nums.sort(function(a,b){return a-b});
+  var prev=0;nums.forEach(function(n){if(prev&&n-prev>1)pg.appendChild(el("span","dots","…"));
+    var b=mk(String(n),n,n===page?"on":"",false,"Página "+n);if(n===page)b.setAttribute("aria-current","page");pg.appendChild(b);prev=n});
+  pg.appendChild(mk("Próxima ›",page+1,"nav",page>=pages,"Próxima página"));
+  var a=(page-1)*PS+1,z=Math.min(total,page*PS);
+  pg.appendChild(el("div","pginfo","Mostrando "+a+"–"+z+" de "+total+" notebooks"))}
+/* ---- SEO: lista de produtos em dados estruturados ---- */
+var ldSig="";
+function absUrl(u){u=String(u||"");return /^https?:/i.test(u)?u:"https://www.coapinfotech.com.br/"+u.replace(/^\.?\//,"")}
+function updLD(){
+  if(!items)return;var arr=items.filter(function(i){return !i.sold});
+  var sig=arr.map(function(i){return i.id+":"+i.price}).join("|");if(sig===ldSig)return;ldSig=sig;
+  var node=document.getElementById("ld-produtos");if(!node){node=document.createElement("script");node.type="application/ld+json";node.id="ld-produtos";document.head.appendChild(node)}
+  node.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Notebooks seminovos disponíveis","itemListElement":arr.map(function(i,n){
+    var ph=(i.photos||[]).slice(0,3).map(function(id){return absUrl(pu(id))});
+    var spec=[i.cpu,i.ram,i.ssd,i.screen&&("tela "+i.screen),i.gpu].filter(Boolean).join(", ");
+    var pr={"@type":"Product","name":i.name,"brand":{"@type":"Brand","name":i.brand||"COAP"},"description":("Notebook seminovo revisado, com garantia. "+spec).trim(),"itemCondition":"https://schema.org/UsedCondition","category":"Notebooks seminovos",
+      "offers":{"@type":"Offer","price":Number(i.price).toFixed(2),"priceCurrency":"BRL","availability":"https://schema.org/InStock","url":"https://www.coapinfotech.com.br/#notebooks","seller":{"@type":"Organization","name":"COAP Informática e Automação"}}};
+    if(i.code)pr.sku=String(i.code);if(ph.length)pr.image=ph;
+    return {"@type":"ListItem","position":n+1,"item":pr}})})}
 function render(){
   var q=document.getElementById("q").value.trim().toLowerCase(),list=document.getElementById("list"),cnt=document.getElementById("count");list.textContent="";
   if(items===null){list.appendChild(el("p","empty","Carregando…"));cnt.textContent="";return}
@@ -107,7 +148,11 @@ function render(){
   if(sv==="asc")shown.sort(function(a,b){return a.price-b.price});else if(sv==="desc")shown.sort(function(a,b){return b.price-a.price});
   updFilterUi();cnt.textContent=(activeF()||q)?shown.length+(shown.length===1?" notebook encontrado":" notebooks encontrados"):"";
   if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum notebook encontrado.":"Nenhum notebook cadastrado ainda."));
-  shown.forEach(function(i){
+  var sig=q+"|"+sv+"|"+Array.prototype.map.call(document.querySelectorAll("#filters select"),function(x){return x.value}).join(",");
+  if(sig!==lastSig){page=1;lastSig=sig}
+  var pages=Math.max(1,Math.ceil(shown.length/PS));if(page>pages)page=pages;
+  var view=shown.slice((page-1)*PS,page*PS);renderPager(shown.length,pages);updLD();
+  view.forEach(function(i){
     var c=el("article","card"),ph=el("div","ph");photoCard(i,ph);ph.appendChild(el("span","badge",i.state));
     var b=el("div","cb");if(i.brand)b.appendChild(el("div","brand",i.brand));if(i.code)b.appendChild(el("div","code","Cód. "+i.code));b.appendChild(el("h3",null,i.name));
     var ch=el("div","chips");
@@ -174,12 +219,14 @@ var REVS=[
 ["Gabriel Stay Hard","1 avaliação","Ótimo, até montou Pc pra mim da forma que eu precisava"],
 ["Brasil Minas Gerais","1 avaliação","Fui muito bem atendido desde a chegada, equipe atenciosa e prestativa. O ambiente é organizado, limpo e agradável. Os preços são justos. Minha experiência foi excelente."]];
 var AVC=["#0e8fa0","#1a5fb4","#8a5a14","#2f7a50","#7b3fa0","#b3412e"];
-(function(){var rv=document.getElementById("revs");
+(function(){var rv=document.getElementById("revs"),more=document.getElementById("rmore"),cards=[];
   REVS.forEach(function(r,n){var c=el("div","rcard"),t=el("div","rtop"),av=el("div","av",r[0].trim().charAt(0).toUpperCase());av.style.background=AVC[n%AVC.length];
     var w=el("div");w.appendChild(el("b",null,r[0]));w.appendChild(el("small",null,r[1]));t.appendChild(av);t.appendChild(w);
-    c.appendChild(t);c.appendChild(el("div","stars","★★★★★"));c.appendChild(el("p",null,r[2]));c.appendChild(el("div","rg","Avaliação no Google"));rv.appendChild(c)});
-  document.getElementById("rp").onclick=function(){rv.scrollBy({left:-360,behavior:"smooth"})};
-  document.getElementById("rn").onclick=function(){rv.scrollBy({left:360,behavior:"smooth"})}})();
+    c.appendChild(t);c.appendChild(el("div","stars","★★★★★"));
+    var p=el("p",null,r[2]);c.appendChild(p);
+    if(r[2].length>150){p.className="clamp";var b=el("button","rlm","Ler mais");b.type="button";b.onclick=function(){var o=p.classList.toggle("clamp");b.textContent=o?"Ler mais":"Ler menos"};c.appendChild(b)}
+    c.appendChild(el("div","rg","Avaliação no Google"));if(n>=6)c.classList.add("extra");rv.appendChild(c);cards.push(c)});
+  var open=false;more.onclick=function(){open=!open;rv.classList.toggle("all",open);more.textContent=open?"Mostrar menos avaliações":"Mostrar mais avaliações"}})();
 document.getElementById("sbtn").addEventListener("click",function(){render();var l=document.getElementById("list");if(l)l.scrollIntoView({behavior:"smooth",block:"start"})});
 document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();document.getElementById("sbtn").click()}});
 document.getElementById("q").addEventListener("input",render);document.getElementById("sort").addEventListener("change",render);
