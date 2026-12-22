@@ -6,6 +6,8 @@ window.COAP = {
   SUPABASE_URL: "https://jqiwztwdwbzitdllhphk.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable__9-nI3G1H9gFp95DopTVfA_3EglK9Ex",
   WHATSAPP: "5535998428761",
+  // ID do Pixel da Meta (só números). Deixe vazio para NÃO usar pixel nem aviso de cookies.
+  META_PIXEL_ID: "",
   // Links padrão (podem ser trocados depois pelo painel administrativo)
   LINKS: {
     google: "https://share.google/xUEAI6A4QRfrZ6mqN",
