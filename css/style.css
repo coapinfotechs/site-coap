@@ -470,3 +470,7 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 #ckbar .ckok{background:#4ade80;color:#0b3d2c}
 #ckbar .ckno{background:transparent;color:#fff;border-color:#8a949a}
 @media (max-width:520px){#ckbar .ckbtn{width:100%}#ckbar button{flex:1}}
+
+/* v43: título inteiro visível: uma linha no computador, duas ou mais no celular */
+.hero h1,.hero h1{white-space:nowrap!important;font-size:min(26px,calc((100vw - 64px)/43))!important;line-height:1.2}
+@media (max-width:1000px){.hero h1,.hero h1{white-space:normal!important;text-wrap:balance;font-size:clamp(20px,5.6vw,28px)!important}}
