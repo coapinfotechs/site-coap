@@ -46,13 +46,14 @@ main{padding:32px 24px 60px}
 
   <div id="app" style="display:none">
     <div class="adm">
-      <div class="panel"><h3 id="ftitle">Cadastrar notebook</h3>
+      <div class="panel"><h3 id="ftitle">Cadastrar produto</h3>
         <form id="f">
-          <label class="wide desc-field">📝 Descrição do notebook — cole aqui o texto do anúncio<textarea name="desc" rows="10" placeholder="Cole aqui a descrição completa do anúncio (título, características, preço...). Depois clique em “Preencher campos”."></textarea></label>
+          <label class="wide desc-field">📝 Descrição do anúncio — cole aqui o texto do notebook ou computador<textarea name="desc" rows="10" placeholder="Cole aqui a descrição completa do anúncio (título, características, preço...). Depois clique em “Preencher campos”."></textarea></label>
           <button class="btn gray wide" type="button" id="autofill">✨ Preencher campos a partir da descrição</button>
           <p class="note2 wide" id="afmsg" style="margin:0">Dica: o texto da descrição aparece em “Ver detalhes” no site. Os campos abaixo são preenchidos automaticamente e você pode corrigir.</p>
-          <label class="wide">Modelo<input name="name" required placeholder="Notebook Dell Latitude E5470"></label>
-          <label>Código do notebook<input name="code" placeholder="Ex.: NB-0001"></label>
+          <label class="wide">Modelo<input name="name" required placeholder="Notebook Dell Latitude E5470  ou  PC Dell OptiPlex 3010"></label>
+          <label>Tipo<select name="category"><option value="Notebook">Notebook</option><option value="Computador">Computador</option></select></label>
+          <label>Código<input name="code" placeholder="Ex.: 378"></label>
           <label>Marca<input name="brand" placeholder="Dell"></label>
           <label>Processador<input name="cpu" required placeholder="Intel i5-6200U"></label>
           <label>Memória<input name="ram" required placeholder="8GB"></label>
@@ -63,15 +64,17 @@ main{padding:32px 24px 60px}
           <label>Preço (R$)<input name="price" type="number" step="0.01" min="0" required></label>
           <label class="wide">Fotos (até 6)<input name="photos" type="file" accept="image/*" multiple></label>
           <label class="wide">Observações (opcional)<input name="notes" placeholder='Tela 14", bateria nova…'></label>
-          <button class="btn wide" type="submit" id="save">Adicionar notebook</button>
+          <button class="btn wide" type="submit" id="save">Adicionar produto</button>
           <button class="btn out wide" type="button" id="cancelEdit" style="display:none">Cancelar edição</button>
         </form>
         <div class="thumbs" id="thumbs"></div>
         <p class="hint">As fotos são reduzidas automaticamente antes de subir. Clique no × de uma foto para removê-la.</p>
       </div>
-      <div class="panel"><h3>Notebooks cadastrados</h3>
-        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:6px">
-          <input id="qs" type="search" placeholder="Pesquisar por nome, código, processador, marca, preço..." autocomplete="off" aria-label="Pesquisar notebooks">
+      <div class="panel"><h3>Notebooks e computadores cadastrados</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px">
+          <input id="qs" type="search" style="grid-column:1/-1" placeholder="Pesquisar por nome, código, processador, marca, preço..." autocomplete="off" aria-label="Pesquisar produtos">
+          <select id="qt" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="Notebook">Notebooks</option><option value="Computador">Computadores</option></select>
+          <select id="qb" aria-label="Filtrar por marca"><option value="">Todas as marcas</option></select>
           <select id="qf" aria-label="Filtrar por situação"><option value="">Todos</option><option value="d">Disponíveis</option><option value="v">Vendidos</option></select>
         </div>
         <p class="note2" id="qc" style="margin:0 0 8px"></p>

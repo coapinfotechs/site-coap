@@ -41,6 +41,7 @@ create table if not exists public.notebooks (
   sold        boolean not null default false
 );
 alter table public.notebooks add column if not exists code text default '';   -- código do notebook
+alter table public.notebooks add column if not exists category text not null default 'Notebook';   -- Notebook ou Computador
 alter table public.notebooks enable row level security;
 
 drop policy if exists "todos veem notebooks" on public.notebooks;

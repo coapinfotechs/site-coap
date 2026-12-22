@@ -2,6 +2,7 @@
 var C = window.COAP || {};
 var KEYS = ["google", "shopee", "kabum", "fb", "ml", "olx"];
 var MAXPHOTOS = 6;
+var hasCat = true;
 var sb = null, items = [], editing = null, keep = [], original = [];
 
 function $(id) { return document.getElementById(id); }
@@ -51,8 +52,9 @@ $("logout").onclick = async function () { await sb.auth.signOut(); $("pw").value
 
 async function loadAll() {
   var r = await sb.from("notebooks").select("*").order("created_at", { ascending: false });
-  if (r.error) { say("Não foi possível carregar os notebooks.", true); return; }
-  items = r.data;
+  if (r.error) { say("Não foi possível carregar os produtos.", true); return; }
+  items = r.data; hasCat = !items.length || ("category" in items[0]);
+  items.forEach(function (i) { i._kind = kindOf(i); });
   renderList();
   var l = await sb.from("site_links").select("key,url");
   var vals = {};
@@ -62,24 +64,47 @@ async function loadAll() {
 }
 
 function norm(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+function kindOf(i) {
+  var k = String(i.category || "").trim();
+  if (/comput|desktop|^pc/i.test(k)) return "Computador";
+  if (/note/i.test(k)) return "Notebook";
+  return /^(pc|computador|desktop|mini ?pc|all.?in.?one)\b|optiplex|gabinete/i.test(String(i.name || "").replace(/^[^\p{L}\p{N}]+/u, "")) ? "Computador" : "Notebook";
+}
+function fillBrands() {
+  var sel = $("qb"), cur = sel.value, seen = {};
+  items.forEach(function (i) { var b = String(i.brand || "").trim(); if (b) seen[b] = 1; });
+  sel.textContent = "";
+  var o = document.createElement("option"); o.value = ""; o.textContent = "Todas as marcas"; sel.appendChild(o);
+  Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); }).forEach(function (b) {
+    var op = document.createElement("option"); op.value = b; op.textContent = b; sel.appendChild(op);
+  });
+  sel.value = seen[cur] ? cur : "";
+}
+$("qt").addEventListener("change", function () { renderList(); });
+$("qb").addEventListener("change", function () { renderList(); });
 $("qs").addEventListener("input", function () { renderList(); });
 $("qf").addEventListener("change", function () { renderList(); });
 
 function renderList() {
   var ar = $("arows"); ar.textContent = "";
+  fillBrands();
+  var tf = $("qt").value, bf = $("qb").value;
   var terms = norm($("qs").value).split(/\s+/).filter(Boolean), sf = $("qf").value;
   var list = items.filter(function (i) {
+    if (tf && i._kind !== tf) return false;
+    if (bf && String(i.brand || "").trim() !== bf) return false;
     if (sf === "d" && i.sold) return false;
     if (sf === "v" && !i.sold) return false;
     if (!terms.length) return true;
-    var hay = norm([i.code, i.name, i.brand, i.cpu, i.ram, i.ssd, i.screen, i.gpu, i.state, i.notes, i.price, String(i.price).replace(".", ","), i.sold ? "vendido" : ""].join(" "));
+    var hay = norm([i.code, i.name, i.brand, i.cpu, i.ram, i.ssd, i.screen, i.gpu, i.state, i.notes, i.price, String(i.price).replace(".", ","), i.sold ? "vendido" : "", i._kind].join(" "));
     return terms.every(function (t) { return hay.indexOf(t) > -1; });
   });
-  $("qc").textContent = items.length ? (list.length === items.length ? items.length + " notebooks" : list.length + " de " + items.length + " notebooks") : "";
-  if (!items.length) ar.appendChild(el("p", "note2", "Nenhum notebook cadastrado ainda."));
-  else if (!list.length) ar.appendChild(el("p", "note2", "Nenhum notebook encontrado para essa pesquisa."));
+  $("qc").textContent = items.length ? (list.length === items.length ? items.length + " produtos" : list.length + " de " + items.length + " produtos") : "";
+  if (!items.length) ar.appendChild(el("p", "note2", "Nenhum produto cadastrado ainda."));
+  else if (!list.length) ar.appendChild(el("p", "note2", "Nenhum produto encontrado para essa pesquisa."));
   list.forEach(function (i) {
     var r = el("div", "row" + (i.sold ? " sold" : "")), s = el("span", null, (i.code ? "[" + i.code + "] " : "") + i.name + " · " + brl(i.price));
+    if (i._kind === "Computador") s.insertBefore(el("em", "tag", "computador"), s.firstChild);
     if (i.sold) s.appendChild(el("em", "tag", "vendido"));
     var e = el("button", "btn gray", "Editar"); e.type = "button"; e.onclick = function () { startEdit(i); };
     var t = el("button", "btn gray", i.sold ? "Reativar" : "Marcar vendido"); t.type = "button";
@@ -94,7 +119,7 @@ function renderList() {
       if (rm.error) { say("Não foi possível excluir.", true); return; }
       await removeFiles((i.photos || []).filter(function (x) { return !isStatic(x); }));
       if (editing && editing.id === i.id) resetForm();
-      await loadAll(); say("Notebook excluído.");
+      await loadAll(); say("Produto excluído.");
     };
     r.appendChild(s); r.appendChild(e); r.appendChild(t); r.appendChild(d); ar.appendChild(r);
   });
@@ -114,13 +139,14 @@ function startEdit(i) {
   var f = $("f");
   [["code", "code"], ["name", "name"], ["cpu", "cpu"], ["ram", "ram"], ["ssd", "ssd"], ["state", "state"], ["price", "price"], ["notes", "notes"], ["desc", "description"], ["brand", "brand"], ["screen", "screen"], ["gpu", "gpu"]]
     .forEach(function (k) { f.elements[k[0]].value = i[k[1]] == null ? "" : i[k[1]]; });
+  f.elements.category.value = i._kind || kindOf(i);
   f.elements.photos.value = "";
-  $("save").textContent = "Salvar alterações"; $("cancelEdit").style.display = "block"; $("ftitle").textContent = "Editando notebook";
+  $("save").textContent = "Salvar alterações"; $("cancelEdit").style.display = "block"; $("ftitle").textContent = "Editando produto";
   thumbs(); say("Editando: " + i.name); f.scrollIntoView({ behavior: "smooth" });
 }
 function resetForm() {
   editing = null; keep = []; original = []; $("f").reset();
-  $("save").textContent = "Adicionar notebook"; $("cancelEdit").style.display = "none"; $("ftitle").textContent = "Cadastrar notebook"; thumbs();
+  $("save").textContent = "Adicionar produto"; $("cancelEdit").style.display = "none"; $("ftitle").textContent = "Cadastrar produto"; thumbs();
 }
 $("cancelEdit").onclick = function () { resetForm(); say("Edição cancelada."); };
 
@@ -159,10 +185,11 @@ $("f").addEventListener("submit", async function (e) {
       screen: fd.get("screen") || "", gpu: fd.get("gpu") || "", state: fd.get("state"), price: parseFloat(fd.get("price")),
       notes: fd.get("notes") || "", description: fd.get("desc") || "", photos: paths
     };
+    if (hasCat) data.category = fd.get("category") || "Notebook";
     var r = editing ? await sb.from("notebooks").update(data).eq("id", editing.id) : await sb.from("notebooks").insert(data);
     if (r.error) throw r.error;
     if (editing) await removeFiles(original.filter(function (x) { return !isStatic(x) && paths.indexOf(x) < 0; }));
-    say(editing ? "Alterações salvas." : "Notebook adicionado ao catálogo.");
+    say((editing ? "Alterações salvas." : "Produto adicionado ao catálogo.") + (!hasCat && fd.get("category") === "Computador" ? " Obs.: para gravar o tipo, rode o arquivo supabase/tipo-produto.sql no Supabase (o site reconhece pelo nome \"PC...\" enquanto isso)." : ""));
     resetForm(); await loadAll();
   } catch (err) {
     await removeFiles(uploaded);
@@ -208,9 +235,11 @@ $("lf").addEventListener("submit", async function (e) {
   var btn=document.getElementById("autofill");if(!btn)return;
   btn.onclick=function(){
     var f=document.getElementById("f"),msg=document.getElementById("afmsg"),t=f.elements.desc.value;
-    if(!t.trim()){msg.textContent="Cole primeiro a descrição do notebook no campo acima.";msg.style.color="#9b2c2c";return}
+    if(!t.trim()){msg.textContent="Cole primeiro a descrição do anúncio no campo acima.";msg.style.color="#9b2c2c";return}
     var r=parse(t),labels={code:"Código",name:"Modelo",brand:"Marca",cpu:"Processador",ram:"Memória",ssd:"Armazenamento",screen:"Tela",gpu:"Placa de vídeo",price:"Preço"},ok=[],miss=[];
     if(!r.gpu)r.gpu="Integrada";
+    f.elements.category.value=/^(pc|computador|desktop|mini ?pc|all.?in.?one)\b|optiplex|gabinete/i.test(String(r.name||"").replace(/^[^\p{L}\p{N}]+/u,""))?"Computador":"Notebook";
+    if(f.elements.category.value==="Computador"&&!r.screen)delete labels.screen;
     Object.keys(labels).forEach(function(k){var v=r[k];if(v!=null&&v!==""){f.elements[k].value=v;ok.push(labels[k])}else miss.push(labels[k])});
     msg.style.color="var(--green)";
     msg.textContent="Preenchido: "+ok.join(", ")+"."+(miss.length?" Não encontrei: "+miss.join(", ")+" — preencha na mão.":"")+" Confira os campos antes de salvar.";

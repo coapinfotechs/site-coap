@@ -59,6 +59,9 @@ function hlist(arr,big){var u=el("ul","hl"+(big?" big":""));arr.forEach(function
 
 /* ===== Filtros combinados (marca, processador, memória, armazenamento, tela, placa de vídeo, preço) ===== */
 var F={},FSIG="";
+function kindOf(i){var k=String(i.category||"").trim();if(/comput|desktop|^pc/i.test(k))return"Computador";if(/note/i.test(k))return"Notebook";
+  return /^(pc|computador|desktop|mini ?pc|all.?in.?one)\b|optiplex|gabinete/i.test(String(i.name||"").replace(/^[^\p{L}\p{N}]+/u,""))?"Computador":"Notebook"}
+function fKind(i){return kindOf(i)==="Computador"?"Computadores":"Notebooks"}
 function fnum(x){var m=String(x||"").match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):NaN}
 function fBrand(i){return String(i.brand||"").trim()}
 function fCpu(i){var c=String(i.cpu||""),m;
@@ -74,12 +77,12 @@ function fGpu(i){var g=String(i.gpu||"").trim();return g&&!/integrad/i.test(g)&&
 var PRICES=["Até R$ 1.500","R$ 1.500 a R$ 2.000","R$ 2.000 a R$ 2.500","R$ 2.500 a R$ 3.500","Acima de R$ 3.500"];
 function fPrice(i){var p=Number(i.price);return p<1500?PRICES[0]:p<2000?PRICES[1]:p<2500?PRICES[2]:p<3500?PRICES[3]:PRICES[4]}
 var SSDORD=["Até 128 GB","256 GB","512 GB","1 TB ou mais"];
-var FD=[["brand","Marca",fBrand,null],["cpu","Processador",fCpu,null],["ram","Memória",fRam,"num"],["ssd","Armazenamento",fSsd,SSDORD],["screen","Tela",fScr,"num"],["gpu","Placa de vídeo",fGpu,["Dedicada","Integrada"]],["price","Preço",fPrice,PRICES]];
+var FD=[["kind","Tipo",fKind,["Notebooks","Computadores"]],["brand","Marca",fBrand,null],["cpu","Processador",fCpu,null],["ram","Memória",fRam,"num"],["ssd","Armazenamento",fSsd,SSDORD],["screen","Tela",fScr,"num"],["gpu","Placa de vídeo",fGpu,["Dedicada","Integrada"]],["price","Preço",fPrice,PRICES]];
 function matchF(i,skip){for(var k=0;k<FD.length;k++){var d=FD[k];if(d[0]===skip)continue;if(F[d[0]]&&d[2](i)!==F[d[0]])return false}return true}
 function activeF(){return FD.filter(function(d){return F[d[0]]}).length}
 function syncFilters(){
   var box=document.getElementById("filters");if(!box||!items)return;
-  var avail=items.filter(function(i){return !i.sold}),sig=avail.map(function(i){return i.id+"|"+i.price+"|"+i.brand+"|"+i.cpu+"|"+i.ram+"|"+i.ssd+"|"+i.screen+"|"+i.gpu}).join(";");
+  var avail=items.filter(function(i){return !i.sold}),sig=avail.map(function(i){return i.id+"|"+i.price+"|"+kindOf(i)+"|"+i.brand+"|"+i.cpu+"|"+i.ram+"|"+i.ssd+"|"+i.screen+"|"+i.gpu}).join(";");
   if(sig===FSIG)return;FSIG=sig;box.textContent="";
   FD.forEach(function(d){
     var cnt={};avail.forEach(function(i){var v=d[2](i);if(v)cnt[v]=(cnt[v]||0)+1});
@@ -132,7 +135,7 @@ function renderPager(total,pages){
     var b=mk(String(n),n,n===page?"on":"",false,"Página "+n);if(n===page)b.setAttribute("aria-current","page");pg.appendChild(b);prev=n});
   pg.appendChild(mk("Próxima ›",page+1,"nav",page>=pages,"Próxima página"));
   var a=(page-1)*PS+1,z=Math.min(total,page*PS);
-  pg.appendChild(el("div","pginfo","Mostrando "+a+"–"+z+" de "+total+" notebooks"))}
+  pg.appendChild(el("div","pginfo","Mostrando "+a+"–"+z+" de "+total+" produtos"))}
 /* ---- SEO: lista de produtos em dados estruturados ---- */
 var ldSig="";
 function absUrl(u){u=String(u||"");return /^https?:/i.test(u)?u:"https://www.coapinfotech.com.br/"+u.replace(/^\.?\//,"")}
@@ -140,10 +143,10 @@ function updLD(){
   if(!items)return;var arr=items.filter(function(i){return !i.sold});
   var sig=arr.map(function(i){return i.id+":"+i.price}).join("|");if(sig===ldSig)return;ldSig=sig;
   var node=document.getElementById("ld-produtos");if(!node){node=document.createElement("script");node.type="application/ld+json";node.id="ld-produtos";document.head.appendChild(node)}
-  node.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Notebooks seminovos disponíveis","itemListElement":arr.map(function(i,n){
+  node.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Notebooks e computadores seminovos disponíveis","itemListElement":arr.map(function(i,n){
     var ph=(i.photos||[]).slice(0,3).map(function(id){return absUrl(pu(id))});
     var spec=[i.cpu,i.ram,i.ssd,i.screen&&("tela "+i.screen),i.gpu].filter(Boolean).join(", ");
-    var pr={"@type":"Product","name":i.name,"brand":{"@type":"Brand","name":i.brand||"COAP"},"description":("Notebook seminovo revisado, com garantia. "+spec).trim(),"itemCondition":"https://schema.org/UsedCondition","category":"Notebooks seminovos",
+    var pr={"@type":"Product","name":i.name,"brand":{"@type":"Brand","name":i.brand||"COAP"},"description":((kindOf(i)==="Computador"?"Computador":"Notebook")+" seminovo revisado, com garantia. "+spec).trim(),"itemCondition":"https://schema.org/UsedCondition","category":(kindOf(i)==="Computador"?"Computadores seminovos":"Notebooks seminovos"),
       "offers":{"@type":"Offer","price":Number(i.price).toFixed(2),"priceCurrency":"BRL","availability":"https://schema.org/InStock","url":"https://www.coapinfotech.com.br/#notebooks","seller":{"@type":"Organization","name":"COAP Informática e Automação"}}};
     if(i.code)pr.sku=String(i.code);if(ph.length)pr.image=ph;
     return {"@type":"ListItem","position":n+1,"item":pr}})})}
@@ -154,8 +157,8 @@ function render(){
   var sv=document.getElementById("sort").value;
   var shown=items.filter(function(i){return !i.sold&&matchF(i)&&(i.name+" "+i.cpu+" "+(i.brand||"")+" "+(i.code||"")).toLowerCase().indexOf(q)>-1});
   if(sv==="asc")shown.sort(function(a,b){return a.price-b.price});else if(sv==="desc")shown.sort(function(a,b){return b.price-a.price});
-  updFilterUi();cnt.textContent=(activeF()||q)?shown.length+(shown.length===1?" notebook encontrado":" notebooks encontrados"):"";
-  if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum notebook encontrado.":"Nenhum notebook cadastrado ainda."));
+  updFilterUi();cnt.textContent=(activeF()||q)?shown.length+(shown.length===1?" produto encontrado":" produtos encontrados"):"";
+  if(!shown.length)list.appendChild(el("p","empty",items.length?"Nenhum produto encontrado.":"Nenhum produto cadastrado ainda."));
   var sig=q+"|"+sv+"|"+Array.prototype.map.call(document.querySelectorAll("#filters select"),function(x){return x.value}).join(",");
   if(sig!==lastSig){page=1;lastSig=sig}
   var pages=Math.max(1,Math.ceil(shown.length/PS));if(page>pages)page=pages;
@@ -207,7 +210,7 @@ function openDetail(i){
   if(i.notes)body.appendChild(spec("Obs.",i.notes));
   var a=el("a","btn wbtn walogo");wlogo(a,"Tenho interesse. Chamar no WhatsApp!");a.href=wa("Olá! Tenho interesse no "+i.name+(i.code?" (Cód. "+i.code+")":"")+" ("+brl(i.price)+").");a.target="_blank";a.rel="noopener";body.appendChild(a);
   g.appendChild(left);g.appendChild(body);bx.appendChild(g);m.style.display="flex";bx.scrollTop=0;lock()}
-function norm(x){return {id:x.id,code:x.code||"",name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,ssd:x.ssd,screen:x.screen,gpu:x.gpu,state:x.state||"Ótimo",price:Number(x.price),notes:x.notes||"",desc:x.description||"",photos:x.photos||[],sold:!!x.sold}}
+function norm(x){return {category:x.category||"",id:x.id,code:x.code||"",name:x.name,brand:x.brand,cpu:x.cpu,ram:x.ram,ssd:x.ssd,screen:x.screen,gpu:x.gpu,state:x.state||"Ótimo",price:Number(x.price),notes:x.notes||"",desc:x.description||"",photos:x.photos||[],sold:!!x.sold}}
 async function init(){
   if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}
   if(!sb){items=seed.slice();render();return}
