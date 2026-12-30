@@ -8,6 +8,8 @@ window.COAP = {
   WHATSAPP: "5535998428761",
   // ID do Pixel da Meta (só números). Deixe vazio para NÃO usar pixel nem aviso de cookies.
   META_PIXEL_ID: "1051134373938612",
+  // ID de medição do Google Analytics (começa com G-). Deixe vazio para não usar o Analytics.
+  GA_ID: "G-1LG1TK5H3V",
   // Links padrão (podem ser trocados depois pelo painel administrativo)
   LINKS: {
     google: "https://share.google/xUEAI6A4QRfrZ6mqN",
