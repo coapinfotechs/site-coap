@@ -8,7 +8,7 @@ var LINKS=Object.assign({google:"",shopee:"",kabum:"",fb:"",ml:"",olx:""},C.LINK
 var KEYS=["google","shopee","kabum","fb","ml","olx"];
 var sb=null,items=null;
 function pu(x){x=String(x);if(/^(https?:|img\/)/.test(x))return x;if(!sb)return x;return sb.storage.from("notebooks").getPublicUrl(x).data.publicUrl}
-var MK=[["shopee","Shopee","S","#ee4d2d",true,"img/logos/shopee.png"],["kabum","KaBuM!","K","#f26a21",true,"img/logos/kabum.svg"],["fb","Facebook Marketplace","f","#1877f2",true,"img/logos/facebook.png"],["ml","Mercado Livre","ML","#b89b00",false,"img/logos/mercadolivre.png"],["olx","OLX","O","#6e0ad6",false,"img/logos/olx.png"]];
+var MK=[["shopee","Shopee","S","#ee4d2d",true,"img/logos/shopee.png"],["fb","Facebook Marketplace","f","#1877f2",true,"img/logos/facebook.png"],["ml","Mercado Livre","ML","#b89b00",false,"img/logos/mercadolivre.png"],["olx","OLX","O","#6e0ad6",false,"img/logos/olx.png"],["kabum","KaBuM!","K","#f26a21",true,"img/logos/kabum.svg"]];
 function okUrl(v){return typeof v==="string"&&/^https?:\/\//i.test(v)}
 function applyLinks(){
   document.querySelectorAll(".glink").forEach(function(a){if(okUrl(LINKS.google)){a.href=LINKS.google;a.target="_blank";a.rel="noopener"}});
