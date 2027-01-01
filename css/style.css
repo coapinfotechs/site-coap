@@ -474,3 +474,10 @@ nav a.btn.waic img{width:26px;height:26px;display:block}
 /* v43: título inteiro visível: uma linha no computador, duas ou mais no celular */
 .hero h1,.hero h1{white-space:nowrap!important;font-size:min(26px,calc((100vw - 64px)/43))!important;line-height:1.2}
 @media (max-width:1000px){.hero h1,.hero h1{white-space:normal!important;text-wrap:balance;font-size:clamp(20px,5.6vw,28px)!important}}
+
+/* Marketplaces: os 5 cards em uma linha só no computador */
+@media(min-width:1000px){
+  .mk{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .mkc{padding:18px}
+  .mkc h3{font-size:clamp(14px,1.35vw,17px);white-space:nowrap}
+}
