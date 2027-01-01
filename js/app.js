@@ -197,6 +197,7 @@ function closeDetail(){document.getElementById("modal").style.display="none";loc
 document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeDetail()});
 document.addEventListener("keydown",function(e){if(lbS.on){lbKey(e);return}if(e.key==="Escape")closeDetail()});
 function openDetail(i){
+  if(window.coapContar)window.coapContar("detalhe",i.code);
   var m=document.getElementById("modal"),bx=document.getElementById("mbox");bx.textContent="";
   var x=el("button","mx","×");x.type="button";x.setAttribute("aria-label","Fechar");x.onclick=closeDetail;bx.appendChild(x);
   var g=el("div","mgrid"),left=el("div","mleft"),p=i.photos||[],main=el("div","mph"),cur=0;

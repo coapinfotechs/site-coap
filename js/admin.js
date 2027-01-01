@@ -39,6 +39,7 @@ async function enter(session) {
   show("app");
   say("");
   await loadAll();
+  await loadStats();
 }
 
 $("lg").addEventListener("submit", async function (e) {
@@ -61,6 +62,50 @@ async function loadAll() {
   KEYS.forEach(function (k) { vals[k] = (C.LINKS && C.LINKS[k]) || ""; });
   if (!l.error && l.data) l.data.forEach(function (x) { if (KEYS.indexOf(x.key) > -1) vals[x.key] = x.url; });
   KEYS.forEach(function (k) { $("lf").elements[k].value = vals[k] || ""; });
+}
+
+/* ===== Desempenho do site (supabase/contador.sql) ===== */
+function dayKey(back) {   /* data de Brasília, "back" dias atrás */
+  return new Date(Date.now() - back * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
+async function loadStats() {
+  var m = $("stMsg"), cards = $("stCards"), ch = $("stChart"), ls = $("stLists");
+  [cards, ch, ls].forEach(function (x) { x.textContent = ""; });
+  var r = await sb.from("site_stats").select("day,kind,ref,n").gte("day", dayKey(29)).limit(5000);
+  if (r.error) { m.textContent = "O contador ainda não foi ativado. Rode o arquivo supabase/contador.sql no Supabase."; return; }
+  var rows = r.data;
+  function sum(kind, from) { return rows.reduce(function (t, x) { return t + (x.kind === kind && x.day >= from ? x.n : 0); }, 0); }
+  function top(kinds, from) {
+    var o = {};
+    rows.forEach(function (x) { if (x.ref && kinds.indexOf(x.kind) > -1 && x.day >= from) o[x.ref] = (o[x.ref] || 0) + x.n; });
+    return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+  }
+  m.textContent = rows.length ? "Sem contar os seus próprios acessos logado neste painel." : "Contador ativado. Os números aparecem a partir da próxima visita.";
+  [["visita", "Visitas"], ["pagina", "Páginas abertas"], ["detalhe", "Produtos abertos"], ["whatsapp", "Cliques no WhatsApp"]].forEach(function (k) {
+    var c = el("div", "stc");
+    c.appendChild(el("span", null, k[1] + " em 7 dias")); c.appendChild(el("b", null, sum(k[0], dayKey(6)).toLocaleString("pt-BR")));
+    c.appendChild(el("span", null, "Hoje: " + sum(k[0], dayKey(0)) + " · 30 dias: " + sum(k[0], dayKey(29)).toLocaleString("pt-BR")));
+    cards.appendChild(c);
+  });
+  var days = [], max = 1;
+  for (var d = 13; d >= 0; d--) {
+    var key = dayKey(d), v = rows.reduce(function (t, x) { return t + (x.kind === "visita" && x.day === key ? x.n : 0); }, 0);
+    days.push([key, v]); max = Math.max(max, v);
+  }
+  days.forEach(function (x) {
+    var b = el("div", "stb"), i = document.createElement("i"); i.style.height = Math.round(x[1] / max * 78) + "px";
+    b.title = x[0].split("-").reverse().join("/") + ": " + x[1] + " visitas";
+    b.appendChild(el("span", null, String(x[1]))); b.appendChild(i); b.appendChild(el("span", null, x[0].slice(8))); ch.appendChild(b);
+  });
+  [["De onde vieram (30 dias)", top(["visita"], dayKey(29)), false], ["Produtos mais abertos (30 dias)", top(["detalhe"], dayKey(29)), true], ["Mais chamados no WhatsApp (30 dias)", top(["whatsapp"], dayKey(29)), true]].forEach(function (g) {
+    var w = el("div"); w.appendChild(el("h4", null, g[0]));
+    if (!g[1].length) w.appendChild(el("p", "note2", "Nada ainda."));
+    g[1].forEach(function (x) {
+      var it = g[2] && items.filter(function (i) { return i.code === x[0]; })[0];
+      var l = el("div", "stl"); l.appendChild(el("span", null, g[2] ? "[" + x[0] + "] " + (it ? it.name : "produto removido") : x[0])); l.appendChild(el("b", null, String(x[1]))); w.appendChild(l);
+    });
+    ls.appendChild(w);
+  });
 }
 
 function norm(x) { return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
