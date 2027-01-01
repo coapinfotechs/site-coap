@@ -21,6 +21,17 @@ main{padding:32px 24px 60px}
 .adm{align-items:start}
 .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .warn{background:#fff3cd;color:#664d03;border:1px solid #ffe69c;border-radius:12px;padding:16px;font-size:14px}
+#stCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stc{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stc b{display:block;font-size:26px;line-height:1.2}
+.stc span{font-size:13px;color:var(--muted);display:block}
+#stChart{display:flex;align-items:flex-end;gap:4px;height:120px;margin:18px 0 6px}
+.stb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--muted)}
+.stb i{display:block;width:100%;max-width:34px;background:var(--green);border-radius:4px 4px 0 0;min-height:2px}
+#stLists{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:14px}
+#stLists h4{margin:0 0 6px;font-size:14px}
+.stl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.stl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -45,6 +56,10 @@ main{padding:32px 24px 60px}
   </div>
 
   <div id="app" style="display:none">
+    <div class="panel" id="statsBox" style="margin-bottom:20px"><h3>Desempenho do site</h3>
+      <p class="note2" id="stMsg" style="margin:0 0 10px">Carregando…</p>
+      <div id="stCards"></div><div id="stChart"></div><div id="stLists"></div>
+    </div>
     <div class="adm">
       <div class="panel"><h3 id="ftitle">Cadastrar produto</h3>
         <form id="f">
@@ -97,6 +112,6 @@ main{padding:32px 24px 60px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/admin.js?v=44"></script>
 </body>
 </html>
